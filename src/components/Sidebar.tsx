@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   LogOut,
+  UserCog,
 } from "lucide-react";
 import { Logo } from "@/components/ui";
 import type { AppRole } from "@/lib/types";
@@ -28,6 +29,7 @@ const NAV: { href: string; label: string; icon: typeof LayoutDashboard; roles?: 
   { href: "/analyses", label: "سجل التحليلات", icon: History },
   { href: "/settings", label: "إعدادات API", icon: Settings, roles: ["admin"] },
   { href: "/admin", label: "لوحة الإدارة", icon: ShieldCheck, roles: ["admin"] },
+  { href: "/account", label: "حسابي", icon: UserCog },
 ];
 
 export function Sidebar({ name, role }: { name: string; role: AppRole }) {
