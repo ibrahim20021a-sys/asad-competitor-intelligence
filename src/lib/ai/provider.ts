@@ -63,11 +63,14 @@ function httpError(provider: string, status: number, body: unknown): AiError {
     (body as { error?: { message?: string } })?.error?.message ?? `HTTP ${status}`;
   if (status === 401 || status === 403) return new AiError(`مفتاح ${provider} غير صالح أو بلا صلاحية`, "auth");
   if (status === 429) return new AiError(`تم تجاوز حد الطلبات لدى ${provider}، حاول لاحقاً`, "rate_limited");
+  if (status === 503 || status === 502 || status === 500 || status === 529) {
+    return new AiError(`خدمة ${provider} مزدحمة مؤقتاً، حاول بعد دقيقة`, "overloaded");
+  }
   if (status === 404) return new AiError(`النموذج غير موجود لدى ${provider}: ${msg}`, "model_not_found");
   return new AiError(`خطأ من ${provider}: ${msg}`, "provider_error");
 }
 
-export async function completeJson(
+async function completeJsonOnce(
   cfg: AiConfig,
   system: string,
   user: string,
@@ -190,4 +193,31 @@ export function resolveAiConfig(s: Record<string, string | null>): {
     (provider === "anthropic" && m.startsWith("claude")) ||
     (provider === "openai" && !m.startsWith("gemini") && !m.startsWith("claude"));
   return { provider, apiKey: apiKey ?? null, model: matches ? m : null };
+}
+
+const RETRYABLE = new Set(["overloaded", "rate_limited", "timeout"]);
+
+/**
+ * طلب JSON مع إعادة محاولة تلقائية عند الازدحام المؤقت أو تجاوز الحد (شائع في الفئات المجانية).
+ * محاولتان إضافيتان بانتظار متزايد.
+ */
+export async function completeJson(
+  cfg: AiConfig,
+  system: string,
+  user: string,
+  maxTokens = 4096,
+  retryDelaysMs: number[] = [3000, 8000],
+): Promise<{ data: unknown; model: string }> {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+    try {
+      return await completeJsonOnce(cfg, system, user, maxTokens);
+    } catch (e) {
+      lastErr = e;
+      const retryable = e instanceof AiError && RETRYABLE.has(e.code);
+      if (!retryable || attempt === retryDelaysMs.length) throw e;
+      await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
+    }
+  }
+  throw lastErr;
 }

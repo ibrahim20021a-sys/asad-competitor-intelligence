@@ -26,7 +26,7 @@ describe("Gemini provider", () => {
       new Response(JSON.stringify({ error: { message: "API key not valid. Please pass a valid API key." } }), { status: 400 })) as unknown as typeof fetch;
     await expect(completeJson({ provider: "gemini", apiKey: "x", fetchImpl: bad }, "s", "u")).rejects.toMatchObject({ code: "auth" });
     const limited = (async () => new Response("{}", { status: 429 })) as unknown as typeof fetch;
-    await expect(completeJson({ provider: "gemini", apiKey: "x", fetchImpl: limited }, "s", "u")).rejects.toMatchObject({ code: "rate_limited" });
+    await expect(completeJson({ provider: "gemini", apiKey: "x", fetchImpl: limited }, "s", "u", 100, [1, 1])).rejects.toMatchObject({ code: "rate_limited" });
   });
 
   it("reports empty / blocked responses clearly", async () => {
@@ -44,5 +44,27 @@ describe("resolveAiConfig", () => {
   it("ignores a model name from another provider", () => {
     expect(resolveAiConfig({ ai_provider: "gemini", ai_model: "claude-sonnet-5-5" }).model).toBeNull();
     expect(resolveAiConfig({ ai_provider: "gemini", ai_model: "gemini-3.8-flash" }).model).toBe("gemini-3.8-flash");
+  });
+});
+
+describe("retry on transient overload", () => {
+  it("retries 503 then succeeds", async () => {
+    let n = 0;
+    const fetchImpl = (async () => {
+      n++;
+      if (n < 3) return new Response(JSON.stringify({ error: { message: "high demand" } }), { status: 503 });
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":1}' }] } }] }));
+    }) as unknown as typeof fetch;
+    const r = await completeJson({ provider: "gemini", apiKey: "k", fetchImpl }, "s", "u", 100, [1, 1]);
+    expect(r.data).toEqual({ ok: 1 });
+    expect(n).toBe(3);
+  });
+  it("does not retry auth errors and gives up after retries", async () => {
+    let n = 0;
+    const auth = (async () => { n++; return new Response("{}", { status: 401 }); }) as unknown as typeof fetch;
+    await expect(completeJson({ provider: "openai", apiKey: "k", fetchImpl: auth }, "s", "u", 100, [1, 1])).rejects.toMatchObject({ code: "auth" });
+    expect(n).toBe(1);
+    const busy = (async () => new Response("{}", { status: 503 })) as unknown as typeof fetch;
+    await expect(completeJson({ provider: "gemini", apiKey: "k", fetchImpl: busy }, "s", "u", 100, [1, 1])).rejects.toMatchObject({ code: "overloaded" });
   });
 });
