@@ -96,13 +96,26 @@ const PLATFORM_WORDS: [RegExp, string][] = [
   [/threads|ثريدز/i, "threads"],
 ];
 
-/** تقسيم حتمي حسب «معرّف المكتبة» — يُستخدم بديلاً عند تعذّر الذكاء الاصطناعي ولمعرفة المعرّفات الحقيقية. */
+const STATUS_LINE = /^(active|inactive|نشط|غير نشط|متوقف)$/i;
+const SPONSORED_LINE = /^(sponsored|ممول|مُموَّل|إعلان ممول)$/i;
+const ID_LINE = new RegExp(`${ID_LABEL}\\s*[:：#]?\\s*(\\d{6,25})`, "iu");
+
+/**
+ * تقسيم حتمي حسب «معرّف المكتبة» على مستوى الأسطر: كل إعلان يبدأ من سطر حالته (نشط/غير نشط)
+ * إن وُجد قبل سطر المعرّف، وينتهي قبل سطر حالة الإعلان التالي — فلا يتسرب نص إعلان إلى آخر.
+ */
 export function splitByLibraryId(raw: string): { id: string; chunk: string }[] {
-  const hits = [...raw.matchAll(LIBRARY_ID_RE)];
-  return hits.map((h, i) => {
-    const start = Math.max(0, (h.index ?? 0) - 40);
-    const end = i + 1 < hits.length ? Math.max(0, (hits[i + 1].index ?? raw.length) - 40) : raw.length;
-    return { id: h[1], chunk: raw.slice(start, end) };
+  const lines = raw.split(/\r?\n/);
+  const idIdx: { i: number; id: string }[] = [];
+  lines.forEach((l, i) => {
+    const m = l.match(ID_LINE);
+    if (m) idIdx.push({ i, id: m[1] });
+  });
+  const startOf = (i: number) => (i > 0 && STATUS_LINE.test(lines[i - 1].trim()) ? i - 1 : i);
+  return idIdx.map(({ i, id }, k) => {
+    const from = startOf(i);
+    const to = k + 1 < idIdx.length ? startOf(idIdx[k + 1].i) : lines.length;
+    return { id, chunk: lines.slice(from, to).join("\n") };
   });
 }
 
@@ -118,14 +131,17 @@ const BOILERPLATE = [
   /^[a-z0-9.-]+\.[a-z]{2,}$/i,
 ];
 
-/** بديل بدون ذكاء اصطناعي: يأخذ الأسطر غير النمطية من كل مقطع كنص للإعلان. */
+/** بديل بدون ذكاء اصطناعي: نص الإعلان = الأسطر بعد «Sponsored/ممول» (يتخطى اسم الصفحة) بعد حذف عناصر الواجهة. */
 export function heuristicParse(raw: string): PastedAdCandidate[] {
   return splitByLibraryId(raw)
     .map(({ id, chunk }) => {
       const lines = chunk.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const bodyLines = lines.filter((l) => !BOILERPLATE.some((re) => re.test(l)) && l.length > 2);
+      const sp = lines.findIndex((l) => SPONSORED_LINE.test(l));
+      const region = sp >= 0 ? lines.slice(sp + 1) : lines;
+      const bodyLines = region.filter((l) => !BOILERPLATE.some((re) => re.test(l)) && l.length > 2);
       const platforms = PLATFORM_WORDS.filter(([re]) => re.test(chunk)).map(([, p]) => p);
-      const inactive = /\b(inactive)\b|غير نشط|متوقف/i.test(chunk.slice(0, 120));
+      const first = lines[0] ?? "";
+      const inactive = /^(inactive|غير نشط|متوقف)$/i.test(first);
       return {
         ad_archive_id: id,
         body: bodyLines.join("\n").slice(0, 5000),

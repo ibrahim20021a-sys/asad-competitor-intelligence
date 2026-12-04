@@ -122,3 +122,19 @@ describe("images", () => {
     expect(body!.contents[0].parts[0].inline_data!.mime_type).toBe("image/png");
   });
 });
+
+describe("heuristic boundaries", () => {
+  it("does not leak previous ad text or the page name into the body", () => {
+    const ads = heuristicParse(EN);
+    expect(ads[0].body).toBe("وجبة عائلية لـ 4 أشخاص بـ 25 ألف دينار 🍗 التوصيل مجاني داخل بغداد");
+    expect(ads[1].body).toBe("افتتاح فرع المنصور! خصم 25% لمدة أسبوع");
+    expect(ads[1].body).not.toContain("بغداد");
+    expect(ads.every((a) => !a.body.includes("Al Nukhba"))).toBe(true);
+  });
+  it("keeps multi-line bodies and works without a status line", () => {
+    const raw = "Library ID: 111111111\nSponsored\nسطر أول من الإعلان\nسطر ثانٍ من الإعلان\nLibrary ID: 222222222\nنص الإعلان الثاني";
+    const ads = heuristicParse(raw);
+    expect(ads[0].body).toBe("سطر أول من الإعلان\nسطر ثانٍ من الإعلان");
+    expect(ads[1].body).toBe("نص الإعلان الثاني");
+  });
+});
