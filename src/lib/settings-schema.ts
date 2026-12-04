@@ -1,0 +1,78 @@
+/** تعريف الإعدادات المسموح بها (مشترك بين الخادم والواجهة — بدون أسرار). */
+export interface SettingDef {
+  key: string;
+  label: string;
+  help: string;
+  secret: boolean;
+  env?: string;
+  defaultValue?: string;
+  options?: string[];
+}
+
+export const SETTING_DEFS: SettingDef[] = [
+  {
+    key: "meta_access_token",
+    label: "Meta Access Token",
+    help: "رمز وصول مستخدم/نظام من تطبيق Meta مُفعَّل عليه Ad Library API بعد تأكيد الهوية.",
+    secret: true,
+    env: "META_ACCESS_TOKEN",
+  },
+  {
+    key: "meta_api_version",
+    label: "إصدار Graph API",
+    help: "مثال: v26.0 — راجع توثيق Meta لأحدث إصدار مدعوم.",
+    secret: false,
+    env: "META_API_VERSION",
+    defaultValue: "v26.0",
+  },
+  {
+    key: "meta_countries",
+    label: "الدول (ad_reached_countries)",
+    help: "رموز ISO مفصولة بفواصل مثل IQ,AE أو ALL.",
+    secret: false,
+    env: "META_COUNTRIES",
+    defaultValue: "ALL",
+  },
+  {
+    key: "ai_provider",
+    label: "مزوّد الذكاء الاصطناعي",
+    help: "anthropic أو openai",
+    secret: false,
+    env: "AI_PROVIDER",
+    defaultValue: "anthropic",
+    options: ["anthropic", "openai"],
+  },
+  {
+    key: "ai_model",
+    label: "النموذج",
+    help: "مثال: claude-sonnet-5-5 أو gpt-4.1 — يُترك فارغاً لاستخدام الافتراضي للمزوّد.",
+    secret: false,
+    env: "AI_MODEL",
+  },
+  {
+    key: "anthropic_api_key",
+    label: "Anthropic API Key",
+    help: "من console.anthropic.com",
+    secret: true,
+    env: "ANTHROPIC_API_KEY",
+  },
+  {
+    key: "openai_api_key",
+    label: "OpenAI API Key",
+    help: "من platform.openai.com",
+    secret: true,
+    env: "OPENAI_API_KEY",
+  },
+  {
+    key: "budget_assumptions",
+    label: "افتراضات تقدير الميزانية (JSON)",
+    help: "افتراضات قابلة للتعديل يعتمد عليها المقدّر — ليست بيانات سوق موثّقة.",
+    secret: false,
+  },
+];
+
+export const SETTING_KEYS = SETTING_DEFS.map((d) => d.key);
+
+export function getSettingDef(key: string): SettingDef | undefined {
+  return SETTING_DEFS.find((d) => d.key === key);
+}

@@ -1,0 +1,110 @@
+export type AppRole = "admin" | "analyst" | "viewer";
+
+export interface Profile {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  role: AppRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Competitor {
+  id: string;
+  name: string;
+  industry: string | null;
+  country: string;
+  instagram_url: string | null;
+  facebook_url: string | null;
+  website_url: string | null;
+  meta_page_ids: string[];
+  tags: string[];
+  notes: string | null;
+  status: "active" | "archived";
+  last_fetched_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AdSource = "meta_ad_library" | "manual";
+
+export interface Ad {
+  id: string;
+  competitor_id: string;
+  source: AdSource;
+  ad_archive_id: string | null;
+  page_id: string | null;
+  page_name: string | null;
+  body: string | null;
+  link_title: string | null;
+  link_caption: string | null;
+  link_description: string | null;
+  library_url: string | null;
+  image_url: string | null;
+  landing_url: string | null;
+  platforms: string[];
+  languages: string[];
+  start_date: string | null;
+  stop_date: string | null;
+  is_active: boolean;
+  spend_lower: number | null;
+  spend_upper: number | null;
+  impressions_lower: number | null;
+  impressions_upper: number | null;
+  currency: string | null;
+  eu_total_reach: number | null;
+  target_ages: string | null;
+  target_gender: string | null;
+  target_locations: unknown;
+  manual_note: string | null;
+  fetched_at: string;
+  created_at: string;
+}
+
+export interface FetchRun {
+  id: string;
+  competitor_id: string;
+  status: "success" | "no_data" | "failed" | "skipped";
+  ads_found: number;
+  ads_upserted: number;
+  countries: string[];
+  page_ids: string[];
+  message: string | null;
+  error_code: string | null;
+  created_at: string;
+}
+
+export type AnalysisKind = "content" | "audience" | "budget" | "comparison";
+
+export interface Analysis {
+  id: string;
+  kind: AnalysisKind;
+  title: string;
+  competitor_ids: string[];
+  status: "completed" | "failed";
+  result: unknown;
+  input_summary: unknown;
+  provider: string | null;
+  model: string | null;
+  error: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+export const KIND_LABELS: Record<AnalysisKind, string> = {
+  content: "تحليل المحتوى والرسائل",
+  audience: "الجمهور المحتمل (استنتاج)",
+  budget: "تقدير الميزانية",
+  comparison: "مقارنة المنافسين",
+};
+
+export const ROLE_LABELS: Record<AppRole, string> = {
+  admin: "مدير",
+  analyst: "محلل",
+  viewer: "مشاهد",
+};
+
+export const SOURCE_LABELS: Record<AdSource, string> = {
+  meta_ad_library: "Meta Ad Library API",
+  manual: "إدخال يدوي",
+};

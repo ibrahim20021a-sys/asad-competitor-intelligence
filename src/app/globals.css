@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #070708;
+  --color-ink-900: #0c0c0e;
+  --color-ink-850: #111114;
+  --color-ink-800: #16161a;
+  --color-ink-700: #1f1f24;
+  --color-ink-600: #2a2a31;
+  --color-ink-500: #3a3a43;
+  --color-ink-400: #6b6b76;
+  --color-ink-300: #9a9aa5;
+  --color-ink-200: #c9c9d1;
+  --color-ink-100: #ececf0;
+  --color-gold-300: #f3dc8f;
+  --color-gold-400: #e8c766;
+  --color-gold-500: #d4af37;
+  --color-gold-600: #b08d22;
+  --color-gold-700: #7d6418;
+  --font-sans: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-ink-950);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-gold-500);
+  color: #000;
+}
+
+/* أزرار وحقول مشتركة (Tailwind v4 @utility) */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-gold {
+  @apply btn bg-gold-500 text-black hover:bg-gold-400;
+}
+@utility btn-ghost {
+  @apply btn border border-ink-600 text-ink-100 hover:border-gold-600 hover:text-gold-400;
+}
+@utility btn-danger {
+  @apply btn border border-red-900/60 text-red-300 hover:bg-red-950/50;
+}
+@utility input {
+  @apply w-full rounded-lg border border-ink-600 bg-ink-900 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-400 focus:border-gold-500 focus:outline-none focus:ring-1 focus:ring-gold-500;
+}
+@utility label {
+  @apply mb-1 block text-xs font-medium text-ink-300;
+}
+@utility card {
+  @apply rounded-2xl border border-ink-700 bg-ink-850 p-5;
+}
+@utility gold-text {
+  @apply bg-linear-to-l from-gold-300 via-gold-500 to-gold-600 bg-clip-text text-transparent;
+}
+
+/* الطباعة: تقارير PDF عبر "حفظ كـ PDF" في المتصفح */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-break {
+    break-before: page;
+  }
+  .avoid-break {
+    break-inside: avoid;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@media print {
+  .report,
+  .report * {
+    color: #111 !important;
+    background: transparent !important;
+    border-color: #ddd !important;
+    box-shadow: none !important;
+  }
+  .report h1,
+  .report h2,
+  .report .text-gold-400,
+  .report .text-gold-300 {
+    color: #8a6d1c !important;
+  }
+  .report .border-gold-500 {
+    border-color: #d4af37 !important;
+  }
+  .report .bg-gold-500 {
+    background: #d4af37 !important;
+  }
+}

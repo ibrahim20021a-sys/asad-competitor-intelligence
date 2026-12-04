@@ -1,0 +1,48 @@
+{
+  "name": "asad-competitor-intelligence",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "gen:key": "node scripts/gen-key.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.86.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@babel/code-frame": "7.29.7",
+    "@babel/helper-validator-identifier": "7.29.7",
+    "@babel/helper-plugin-utils": "7.29.7",
+    "@babel/helper-compilation-targets": "7.29.13",
+    "@babel/helper-globals": "7.29.7",
+    "@babel/helper-string-parser": "7.29.15"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}
