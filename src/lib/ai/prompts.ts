@@ -127,7 +127,8 @@ export function comparisonPrompt(list: PromptCompetitor[], extras: ComparisonExt
   "recommendations_for_asad": ["..."],
   "data_limitations": ["..."]
 }
-اجعل rows تغطي على الأقل: الرسالة الرئيسية، العروض، النبرة، الدعوة لاتخاذ إجراء، المنصات، مستوى النشاط.`;
+اجعل rows تغطي على الأقل: الرسالة الرئيسية، العروض، النبرة، الدعوة لاتخاذ إجراء، المنصات، مستوى النشاط.
+لا تضع معرّفات الإعلانات داخل نصوص values أو positioning؛ اكتب نصاً مقروءاً للعميل فقط.`;
   const user = `المنافسون (JSON):\n${JSON.stringify(list.map(compactCompetitor))}\n\nمؤشرات النشاط:\n${JSON.stringify(extras)}`;
   return { system, user };
 }

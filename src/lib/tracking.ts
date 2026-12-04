@@ -10,6 +10,8 @@ export interface TrackAd {
   is_active: boolean;
   body: string | null;
   link_title: string | null;
+  /** وقت حفظ الإعلان؛ يُستخدم حداً للتوقف إن حُفظ متوقفاً بلا تاريخ إيقاف. */
+  created_at?: string | null;
 }
 
 export interface WeekPoint {
@@ -58,7 +60,9 @@ export function computeTracking(ads: TrackAd[], opts: { weeks?: number; now?: Da
       if (!a.start_date) continue;
       const s = new Date(a.start_date).getTime();
       const st = a.stop_date ? new Date(a.stop_date).getTime() : null;
-      if (s < we && (st === null || st >= ws)) active++;
+      // إعلان حُفظ متوقفاً بلا تاريخ إيقاف: نعرف فقط أنه كان متوقفاً عند حفظه
+      const knownStoppedBy = st ?? (!a.is_active ? (a.created_at ? new Date(a.created_at).getTime() : s) : null);
+      if (s < we && (knownStoppedBy === null || knownStoppedBy >= ws)) active++;
       if (s >= ws && s < we) started++;
       if (st !== null && st >= ws && st < we) stopped++;
     }

@@ -67,3 +67,15 @@ describe("clients & ideas validation", () => {
     expect(user).toContain("مطعم");
   });
 });
+
+describe("ads saved as stopped without a stop date", () => {
+  it("stop counting them active after they were saved", () => {
+    const t = computeTracking(
+      [{ id: "z", start_date: "2026-10-01T00:00:00Z", stop_date: null, is_active: false, body: "x", link_title: null, created_at: "2026-11-10T00:00:00Z" }],
+      { now: NOW, weeks: 12 },
+    );
+    expect(t.weeks[11].active).toBe(0);
+    expect(t.weeks.find((w) => w.weekStart === "2026-11-07")!.active).toBe(1);
+    expect(t.events.map((e) => e.type)).toEqual(["started"]);
+  });
+});

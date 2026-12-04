@@ -6,7 +6,7 @@ import { AnalyzeButton, FetchAdsButton } from "@/components/ActionButtons";
 import { ManualAdForm } from "@/components/ManualAdForm";
 import { BulkPasteForm } from "@/components/BulkPasteForm";
 import { ImageAdForm } from "@/components/ImageAdForm";
-import { DistributionPie, TimelineChart, TrackingChart } from "@/components/Charts";
+import { DistributionPie, TrackingChart } from "@/components/Charts";
 import { computeTracking } from "@/lib/tracking";
 import { Badge, Card, EmptyState, Notice, PageHeader, Stat } from "@/components/ui";
 import { canEdit, requireUser } from "@/lib/auth";
@@ -17,22 +17,6 @@ import { KIND_LABELS, type Ad, type AnalysisKind, type Competitor, type FetchRun
 
 const RUN_TONE = { success: "green", no_data: "gold", failed: "red", skipped: "gray" } as const;
 const RUN_LABEL = { success: "نجح", no_data: "لا بيانات", failed: "فشل", skipped: "تخطّي" } as const;
-
-function weeklyTimeline(ads: Ad[], weeks = 12) {
-  const now = Date.now();
-  const W = 7 * 86_400_000;
-  const buckets = Array.from({ length: weeks }, (_, i) => {
-    const start = now - (weeks - i) * W;
-    return { start, label: new Date(start).toISOString().slice(5, 10), count: 0 };
-  });
-  for (const a of ads) {
-    if (!a.start_date) continue;
-    const t = new Date(a.start_date).getTime();
-    const idx = Math.floor((t - (now - weeks * W)) / W);
-    if (idx >= 0 && idx < weeks) buckets[idx].count++;
-  }
-  return buckets.map(({ label, count }) => ({ label, count }));
-}
 
 export default async function CompetitorPage({
   params,
@@ -183,15 +167,10 @@ export default async function CompetitorPage({
         </Card>
       ) : null}
 
-      {ads.length ? (
-        <div className="mb-6 grid gap-4 xl:grid-cols-3">
-          <Card title="الإعلانات حسب أسبوع البدء (آخر 12 أسبوعاً)" className="xl:col-span-2">
-            <TimelineChart data={weeklyTimeline(ads)} />
-          </Card>
-          <Card title="المنصات (الإعلانات النشطة)">
-            <DistributionPie data={Object.entries(platformCounts).map(([k, v]) => ({ name: platformLabel(k), value: v }))} />
-          </Card>
-        </div>
+      {ads.length && Object.keys(platformCounts).length ? (
+        <Card title="المنصات (الإعلانات النشطة)" className="mb-6">
+          <div className="mx-auto max-w-sm"><DistributionPie data={Object.entries(platformCounts).map(([k, v]) => ({ name: platformLabel(k), value: v }))} /></div>
+        </Card>
       ) : null}
 
       <Card
