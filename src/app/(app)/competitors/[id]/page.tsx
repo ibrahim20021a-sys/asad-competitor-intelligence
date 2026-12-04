@@ -118,7 +118,11 @@ export default async function CompetitorPage({
                 <AnalyzeButton kind="audience" competitorIds={[c.id]} disabled={!ads.length} />
                 <AnalyzeButton kind="budget" competitorIds={[c.id]} />
               </div>
-              {!ads.length ? <p className="text-xs text-ink-400">تحليلات الذكاء الاصطناعي تتطلب وجود إعلانات محفوظة.</p> : null}
+              {!ads.length ? (
+                <Notice tone="info" title="الخطوة الأولى: أضف إعلانات">
+                  التحليلات تعمل على الإعلانات المحفوظة. افتح «عرض في مكتبة الإعلانات» من بطاقة المصادر، ثم استخدم «إدخال إعلان يدوياً» بالأسفل لكل إعلان تريد تحليله.
+                </Notice>
+              ) : null}
               <div className="border-t border-ink-800 pt-4">
                 <ManualAdForm competitorId={c.id} />
               </div>

@@ -38,7 +38,7 @@ export async function runFetchAds(
       status: "skipped",
       page_ids: competitor.meta_page_ids,
       countries,
-      message: "لم يُضبط Meta Access Token. يمكن للمدير إضافته من صفحة الإعدادات.",
+      message: "الجلب الآلي من Meta غير مفعّل بعد (يحتاج Meta Access Token في الإعدادات بعد تأكيد هويتك لدى Meta). حتى ذلك الحين: اضغط «عرض في مكتبة الإعلانات»، ثم «إدخال إعلان يدوياً» لكل إعلان، وبعدها شغّل التحليلات — فهي تعمل على الإعلانات اليدوية.",
       error_code: "missing_token",
     });
   }
