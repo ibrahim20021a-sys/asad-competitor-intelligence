@@ -1,9 +1,9 @@
 /**
- * طبقة مزوّد الذكاء الاصطناعي (Anthropic أو OpenAI) عبر REST مباشرة.
+ * طبقة مزوّد الذكاء الاصطناعي (Gemini أو Anthropic أو OpenAI) عبر REST مباشرة.
  * تعيد JSON مُحلَّلاً. التحقق من البنية يتم في schemas.ts.
  */
 
-export type AiProvider = "anthropic" | "openai";
+export type AiProvider = "gemini" | "anthropic" | "openai";
 
 export interface AiConfig {
   provider: AiProvider;
@@ -14,6 +14,7 @@ export interface AiConfig {
 }
 
 export const DEFAULT_MODELS: Record<AiProvider, string> = {
+  gemini: "gemini-3.5-flash-lite",
   anthropic: "claude-sonnet-5-5",
   openai: "gpt-5",
 };
@@ -77,6 +78,40 @@ export async function completeJson(
   const model = cfg.model || DEFAULT_MODELS[cfg.provider];
   const timeout = cfg.timeoutMs ?? 120_000;
 
+  if (cfg.provider === "gemini") {
+    return withTimeout(timeout, async (signal) => {
+      const res = await f(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          signal,
+          headers: { "content-type": "application/json", "x-goog-api-key": cfg.apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: "user", parts: [{ text: user }] }],
+            generationConfig: { responseMimeType: "application/json", maxOutputTokens: Math.max(maxTokens, 1024) },
+          }),
+        },
+      );
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = (body as { error?: { message?: string; status?: string } }).error;
+        if (res.status === 400 && /API key/i.test(msg?.message ?? "")) {
+          throw new AiError("مفتاح Gemini غير صالح", "auth");
+        }
+        throw httpError("Gemini", res.status, body);
+      }
+      const cand = (body as { candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[] })
+        .candidates?.[0];
+      const text = (cand?.content?.parts ?? []).map((p) => p.text ?? "").join("");
+      if (!text) {
+        const blocked = (body as { promptFeedback?: { blockReason?: string } }).promptFeedback?.blockReason;
+        throw new AiError(blocked ? `رفض Gemini الطلب (${blocked})` : "لم يُرجع Gemini أي نص", "empty");
+      }
+      return { data: extractJson(text), model };
+    });
+  }
+
   if (cfg.provider === "anthropic") {
     return withTimeout(timeout, async (signal) => {
       const res = await f("https://api.anthropic.com/v1/messages", {
@@ -129,4 +164,30 @@ export async function completeJson(
   }
 
   throw new AiError("مزوّد غير مدعوم", "bad_provider");
+}
+
+export const PROVIDER_LABELS: Record<AiProvider, string> = {
+  gemini: "Gemini",
+  anthropic: "Anthropic",
+  openai: "OpenAI",
+};
+
+/** يختار المزوّد ومفتاحه من الإعدادات. الافتراضي Gemini (فئة مجانية). */
+export function resolveAiConfig(s: Record<string, string | null>): {
+  provider: AiProvider;
+  apiKey: string | null;
+  model: string | null;
+} {
+  const provider: AiProvider =
+    s.ai_provider === "openai" ? "openai" : s.ai_provider === "anthropic" ? "anthropic" : "gemini";
+  const apiKey =
+    provider === "openai" ? s.openai_api_key : provider === "anthropic" ? s.anthropic_api_key : s.gemini_api_key;
+  // اسم نموذج من مزوّد آخر لا يصلح، فنتجاهله ونستخدم الافتراضي
+  const m = s.ai_model?.trim() || null;
+  const matches =
+    !m ||
+    (provider === "gemini" && m.startsWith("gemini")) ||
+    (provider === "anthropic" && m.startsWith("claude")) ||
+    (provider === "openai" && !m.startsWith("gemini") && !m.startsWith("claude"));
+  return { provider, apiKey: apiKey ?? null, model: matches ? m : null };
 }

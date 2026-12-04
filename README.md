@@ -109,7 +109,8 @@ npm run dev                # http://localhost:3000
 > رموز المستخدم قصيرة الأجل تنتهي خلال ساعات؛ عند انتهائها يظهر في سجل الجلب: «رمز الوصول غير صالح أو منتهي الصلاحية».
 
 ### 5.2 الذكاء الاصطناعي
-- **Anthropic** (افتراضي): مفتاح من [console.anthropic.com](https://console.anthropic.com)، النموذج الافتراضي `claude-sonnet-5-5`.
+- **Google Gemini** (الافتراضي، فئة مجانية بدون بطاقة): مفتاح من [aistudio.google.com](https://aistudio.google.com) ← Get API key، النموذج الافتراضي `gemini-3.5-flash-lite`. الفئة المجانية لها حدود طلبات يومية.
+- **Anthropic**: مفتاح من [console.anthropic.com](https://console.anthropic.com)، النموذج الافتراضي `claude-sonnet-5-5`.
 - **OpenAI**: مفتاح من [platform.openai.com](https://platform.openai.com)، النموذج الافتراضي `gpt-5`.
 - يمكن تحديد أي نموذج آخر في حقل «النموذج». اضغط «اختبار الذكاء الاصطناعي» للتأكد.
 - يُرسَل للنموذج نص الإعلانات فقط (حتى 80 إعلاناً لكل منافس، مقتطعة)، والتعليمات تمنعه من اختراع أرقام أو ميزانيات، وتُلزمه بذكر حدود البيانات. الناتج يُتحقق منه بمخطط Zod قبل الحفظ.

@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { completeJson, type AiProvider } from "@/lib/ai/provider";
+import { completeJson, PROVIDER_LABELS, resolveAiConfig } from "@/lib/ai/provider";
 import {
   audiencePrompt,
   comparisonPrompt,
@@ -89,6 +89,7 @@ export async function runAnalysis(
   const settings = await getSettings([
     "ai_provider",
     "ai_model",
+    "gemini_api_key",
     "anthropic_api_key",
     "openai_api_key",
     "budget_assumptions",
@@ -136,15 +137,15 @@ export async function runAnalysis(
     }
   }
 
-  const provider = (settings.ai_provider === "openai" ? "openai" : "anthropic") as AiProvider;
-  const apiKey = provider === "openai" ? settings.openai_api_key : settings.anthropic_api_key;
-  if (!apiKey) {
+  const resolved = resolveAiConfig(settings);
+  const provider = resolved.provider;
+  if (!resolved.apiKey) {
     throw new ApiError(
       422,
-      `لم يُضبط مفتاح ${provider === "openai" ? "OpenAI" : "Anthropic"}. يمكن للمدير إضافته من صفحة الإعدادات.`,
+      `لم يُضبط مفتاح ${PROVIDER_LABELS[provider]}. يمكن للمدير إضافته من صفحة الإعدادات.`,
     );
   }
-  const cfg = { provider, apiKey, model: settings.ai_model };
+  const cfg = { provider, apiKey: resolved.apiKey, model: resolved.model };
 
   try {
     if (kind === "content" || kind === "audience") {
