@@ -131,3 +131,32 @@ export function comparisonPrompt(list: PromptCompetitor[], extras: ComparisonExt
   const user = `المنافسون (JSON):\n${JSON.stringify(list.map(compactCompetitor))}\n\nمؤشرات النشاط:\n${JSON.stringify(extras)}`;
   return { system, user };
 }
+
+export interface IdeasClient {
+  name: string;
+  industry: string | null;
+  brief: string | null;
+}
+
+export function ideasPrompt(client: IdeasClient | null, list: PromptCompetitor[], insights: string[]) {
+  const system = `أنت مدير إبداعي ومخطط حملات أول في شركة "اصعد للإعلانات والتسويق الرقمي" في العراق.
+مهمتك: اقتراح أفكار إعلانية لعميل اصعد تتفوق على المنافسين، بناءً على إعلاناتهم الفعلية المرسلة.
+قواعد إلزامية:
+1. اعتمد على إعلانات المنافسين المرسلة لتحديد ما يكررونه وما يغفلونه؛ لا تخترع إعلانات أو عروضاً للمنافسين.
+2. لا تخترع حقائق عن العميل (أسعار، فروع، جوائز، نسب خصم). إن احتجت عرضاً محدداً اكتب بين قوسين [ضع العرض الفعلي هنا].
+3. اكتب primary_text وheadline وhook بلهجة عراقية بغدادية واضحة ومهذبة تناسب فيسبوك وإنستغرام، قصيرة وقابلة للنشر مباشرة.
+4. كل فكرة تختلف عن الأخرى في الزاوية (السعر، الجودة، السرعة، الثقة، العاطفة، العرض المحدود...) والصيغة (صورة، ريل، كاروسيل، فيديو قصير، قصة).
+5. في counters اذكر أي منافس وأي رسالة له تواجهها الفكرة، وأرفق معرّفات إعلاناته في evidence_ad_ids.
+6. لا تذكر ميزانيات أو نتائج متوقعة أو أرقام أداء.
+7. أعد JSON واحداً فقط بهذه البنية:
+{
+  "positioning": "التموضع المقترح للعميل في جملتين",
+  "market_gaps": ["فجوة لا يغطيها المنافسون"],
+  "ideas": [{"title":"","angle":"","format":"","hook":"","primary_text":"","headline":"","cta":"","visual_direction":"","counters":"","why":"","evidence_ad_ids":[]}],
+  "avoid": ["ما يجب تجنبه لأنه مستهلك عند المنافسين"],
+  "data_limitations": ["..."]
+}
+قدّم من 5 إلى 7 أفكار.`;
+  const user = `العميل:\n${JSON.stringify(client ?? { name: "عميل اصعد", industry: null, brief: null })}\n\nالمنافسون وإعلاناتهم (JSON):\n${JSON.stringify(list.map(compactCompetitor))}\n\nخلاصات تحليلات سابقة:\n${insights.length ? insights.join("\n") : "لا يوجد"}`;
+  return { system, user };
+}

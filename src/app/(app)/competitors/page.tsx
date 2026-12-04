@@ -15,7 +15,7 @@ function escapeLike(s: string) {
 export default async function CompetitorsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; industry?: string; status?: string }>;
+  searchParams: Promise<{ q?: string; industry?: string; status?: string; client?: string }>;
 }) {
   const user = await requireUser();
   const sp = await searchParams;
@@ -27,11 +27,15 @@ export default async function CompetitorsPage({
   if (status !== "all") query = query.eq("status", status);
   if (q) query = query.ilike("name", `%${escapeLike(q)}%`);
   if (sp.industry) query = query.eq("industry", sp.industry);
-  const [{ data, error }, { data: allInd }, { data: ads }] = await Promise.all([
+  if (sp.client === "none") query = query.is("client_id", null);
+  else if (sp.client && /^[0-9a-f-]{36}$/i.test(sp.client)) query = query.eq("client_id", sp.client);
+  const [{ data, error }, { data: allInd }, { data: ads }, { data: clientRows }] = await Promise.all([
     query,
     supabase.from("competitors").select("industry").not("industry", "is", null),
     supabase.from("ads").select("competitor_id,is_active").limit(10000),
+    supabase.from("clients").select("id,name").order("name"),
   ]);
+  const clientName = new Map((clientRows ?? []).map((c) => [c.id, c.name]));
   const competitors = (data ?? []) as Competitor[];
   const industries = [...new Set((allInd ?? []).map((r) => r.industry as string))].sort();
   const counts = new Map<string, { total: number; active: number }>();
@@ -49,8 +53,13 @@ export default async function CompetitorsPage({
         subtitle={`${competitors.length} منافس`}
         actions={canEdit(user.role) ? <Link href="/competitors/new" className="btn-gold">+ إضافة منافس</Link> : null}
       />
-      <form className="card mb-4 grid gap-3 sm:grid-cols-4" role="search">
+      <form className="card mb-4 grid gap-3 sm:grid-cols-5" role="search">
         <input name="q" defaultValue={q} placeholder="ابحث بالاسم…" className="input sm:col-span-2" />
+        <select name="client" defaultValue={sp.client ?? ""} className="input">
+          <option value="">كل العملاء</option>
+          <option value="none">بدون عميل</option>
+          {(clientRows ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
         <select name="industry" defaultValue={sp.industry ?? ""} className="input">
           <option value="">كل القطاعات</option>
           {industries.map((i) => <option key={i} value={i}>{i}</option>)}
@@ -77,6 +86,7 @@ export default async function CompetitorsPage({
                   <div>
                     <div className="font-bold text-ink-100">{c.name}</div>
                     <div className="text-xs text-ink-400">{c.industry ?? "بدون قطاع"} • {c.country}</div>
+                    {c.client_id && clientName.get(c.client_id) ? <div className="mt-1 text-xs text-gold-500">منافس لـ {clientName.get(c.client_id)}</div> : null}
                   </div>
                   {c.status === "archived" ? <Badge>مؤرشف</Badge> : null}
                 </div>

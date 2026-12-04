@@ -60,6 +60,31 @@ export const comparisonResultSchema = z.object({
   data_limitations: strList,
 });
 
+export const ideasResultSchema = z.object({
+  positioning: z.string(),
+  market_gaps: strList,
+  ideas: z
+    .array(
+      z.object({
+        title: z.string(),
+        angle: z.string().default(""),
+        format: z.string().default(""),
+        hook: z.string().default(""),
+        primary_text: z.string().default(""),
+        headline: z.string().default(""),
+        cta: z.string().default(""),
+        visual_direction: z.string().default(""),
+        counters: z.string().default(""),
+        why: z.string().default(""),
+        evidence_ad_ids: strList,
+      }),
+    )
+    .default([]),
+  avoid: strList,
+  data_limitations: strList,
+});
+
+export type IdeasResult = z.infer<typeof ideasResultSchema>;
 export type ContentResult = z.infer<typeof contentResultSchema>;
 export type AudienceResult = z.infer<typeof audienceResultSchema>;
 export type ComparisonResult = z.infer<typeof comparisonResultSchema>;

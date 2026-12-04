@@ -15,6 +15,7 @@ interface Candidate {
   is_active: boolean;
   platforms: string[];
   duplicate: boolean;
+  status_changed?: boolean;
 }
 
 interface ParseResponse {
@@ -41,7 +42,7 @@ export function BulkPasteForm({ competitorId, libraryUrl }: { competitorId: stri
     try {
       const r = await apiCall<ParseResponse>(`/api/competitors/${competitorId}/ads/parse`, "POST", { text });
       setResult(r);
-      setSelected(new Set(r.candidates.map((c, i) => (c.duplicate ? -1 : i)).filter((i) => i >= 0)));
+      setSelected(new Set(r.candidates.map((c, i) => (c.duplicate && !c.status_changed ? -1 : i)).filter((i) => i >= 0)));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -64,8 +65,10 @@ export function BulkPasteForm({ competitorId, libraryUrl }: { competitorId: stri
           is_active: c.is_active,
           platforms: c.platforms,
         }));
-      const r = await apiCall<{ inserted: number; skipped: number }>(`/api/competitors/${competitorId}/ads/bulk`, "POST", { ads });
-      setDone(`تم حفظ ${r.inserted} إعلان${r.skipped ? ` (تخطّي ${r.skipped} مكرر)` : ""}.`);
+      const r = await apiCall<{ inserted: number; skipped: number; statusUpdated?: number }>(`/api/competitors/${competitorId}/ads/bulk`, "POST", { ads });
+      const parts = [`تم حفظ ${r.inserted} إعلان جديد`];
+      if (r.statusUpdated) parts.push(`تحديث حالة ${r.statusUpdated} إعلان`);
+      setDone(parts.join("، ") + ".");
       setResult(null);
       setText("");
       router.refresh();
@@ -143,7 +146,7 @@ export function BulkPasteForm({ competitorId, libraryUrl }: { competitorId: stri
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex flex-wrap gap-1.5 text-xs">
                     {c.is_active ? <Badge tone="green">نشط</Badge> : <Badge>متوقف</Badge>}
-                    {c.duplicate ? <Badge tone="red">محفوظ مسبقاً</Badge> : null}
+                    {c.status_changed ? <Badge tone="gold">تغيّرت حالته — سيُحدَّث</Badge> : c.duplicate ? <Badge tone="red">محفوظ مسبقاً</Badge> : null}
                     {c.ad_archive_id ? <span className="font-mono text-ink-400">#{c.ad_archive_id}</span> : <span className="text-ink-500">بلا معرّف</span>}
                     <span className="text-ink-400">البدء: {c.start_date ? fmtDate(c.start_date) : "—"}</span>
                     {c.platforms.map((p) => <Badge key={p}>{PLATFORM_LABELS[p] ?? p}</Badge>)}

@@ -17,6 +17,7 @@ export default async function CompetitorReport({ params }: { params: Promise<{ i
   const { data } = await supabase.from("competitors").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const c = data as Competitor;
+  const { data: clientRow } = c.client_id ? await supabase.from("clients").select("name").eq("id", c.client_id).maybeSingle() : { data: null };
 
   const [{ data: adsData }, { data: anData }] = await Promise.all([
     supabase.from("ads").select("*").eq("competitor_id", id).order("start_date", { ascending: false }).limit(500),
@@ -41,6 +42,8 @@ export default async function CompetitorReport({ params }: { params: Promise<{ i
       title={`تقرير المنافس: ${c.name}`}
       subtitle={`${c.industry ?? "بدون قطاع"} • ${c.country} • آخر تحديث للبيانات ${fmtDate(c.last_fetched_at)}`}
       backHref={`/competitors/${c.id}`}
+      client={clientRow?.name ?? null}
+      reportType="تقرير منافس"
       preparedBy={user.full_name ?? user.email ?? ""}
     >
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">

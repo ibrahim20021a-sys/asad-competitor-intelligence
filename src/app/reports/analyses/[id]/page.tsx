@@ -13,11 +13,14 @@ export default async function AnalysisReport({ params }: { params: Promise<{ id:
   const { data } = await supabase.from("analyses").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const a = data as Analysis;
+  const { data: clientRow } = a.client_id ? await supabase.from("clients").select("name").eq("id", a.client_id).maybeSingle() : { data: null };
   return (
     <ReportShell
       title={a.title}
       subtitle={`${KIND_LABELS[a.kind]} • تاريخ التحليل ${fmtDateTime(a.created_at)} • ${a.provider ?? ""} ${a.model ?? ""}`}
       backHref={`/analyses/${a.id}`}
+      client={clientRow?.name ?? null}
+      reportType={KIND_LABELS[a.kind]}
       preparedBy={user.full_name ?? user.email ?? ""}
     >
       <AnalysisRenderer analysis={a} />

@@ -4,10 +4,11 @@ import {
   BudgetView,
   ComparisonView,
   ContentView,
+  IdeasView,
   type AdRefs,
   type ComparisonStored,
 } from "@/components/AnalysisViews";
-import { audienceResultSchema, comparisonResultSchema, contentResultSchema } from "@/lib/ai/schemas";
+import { audienceResultSchema, comparisonResultSchema, contentResultSchema, ideasResultSchema } from "@/lib/ai/schemas";
 import type { BudgetEstimate } from "@/lib/budget/estimate";
 import type { Analysis } from "@/lib/types";
 
@@ -39,6 +40,11 @@ export function AnalysisRenderer({ analysis }: { analysis: Analysis }) {
       const stored = analysis.result as Partial<ComparisonStored> | null;
       const r = comparisonResultSchema.safeParse(stored?.ai);
       return r.success ? <ComparisonView result={{ ai: r.data, metrics: stored?.metrics ?? [] }} /> : invalid;
+    }
+    case "ideas": {
+      const r = ideasResultSchema.safeParse(analysis.result);
+      const brief = (analysis.result as { brief?: string | null } | null)?.brief ?? null;
+      return r.success ? <IdeasView result={{ ...r.data, brief }} refs={refs} /> : invalid;
     }
     default:
       return invalid;

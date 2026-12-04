@@ -21,6 +21,7 @@ export interface Competitor {
   tags: string[];
   notes: string | null;
   status: "active" | "archived";
+  client_id: string | null;
   last_fetched_at: string | null;
   created_at: string;
   updated_at: string;
@@ -76,7 +77,7 @@ export interface FetchRun {
   created_at: string;
 }
 
-export type AnalysisKind = "content" | "audience" | "budget" | "comparison";
+export type AnalysisKind = "content" | "audience" | "budget" | "comparison" | "ideas";
 
 export interface Analysis {
   id: string;
@@ -90,7 +91,18 @@ export interface Analysis {
   model: string | null;
   error: string | null;
   created_by: string | null;
+  client_id: string | null;
   created_at: string;
+}
+
+export interface Client {
+  id: string;
+  name: string;
+  industry: string | null;
+  brief: string | null;
+  status: "active" | "archived";
+  created_at: string;
+  updated_at: string;
 }
 
 export const KIND_LABELS: Record<AnalysisKind, string> = {
@@ -98,6 +110,7 @@ export const KIND_LABELS: Record<AnalysisKind, string> = {
   audience: "الجمهور المحتمل (استنتاج)",
   budget: "تقدير الميزانية",
   comparison: "مقارنة المنافسين",
+  ideas: "أفكار إعلانية",
 };
 
 export const ROLE_LABELS: Record<AppRole, string> = {

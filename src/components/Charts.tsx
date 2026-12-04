@@ -5,6 +5,8 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  ComposedChart,
+  Line,
   Legend,
   Pie,
   PieChart,
@@ -79,6 +81,28 @@ export function CompareBars({
             <Bar isAnimationActive={false} key={k.key} dataKey={k.key} name={k.label} fill={k.color ?? PALETTE[i % PALETTE.length]} radius={[4, 4, 0, 0]} />
           ))}
         </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function TrackingChart({ data }: { data: { label: string; active: number; started: number; stopped: number }[] }) {
+  if (!data.some((d) => d.active || d.started || d.stopped)) {
+    return <p className="py-10 text-center text-sm text-ink-400">لا توجد تواريخ كافية لرسم التغيّرات بعد.</p>;
+  }
+  return (
+    <div className="h-64" dir="ltr">
+      <ResponsiveContainer>
+        <ComposedChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+          <CartesianGrid stroke="#1f1f24" vertical={false} />
+          <XAxis dataKey="label" {...axis} />
+          <YAxis allowDecimals={false} {...axis} />
+          <Tooltip {...tooltipStyle} />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Bar isAnimationActive={false} dataKey="started" name="بدأت" fill="#3f7d5a" radius={[3, 3, 0, 0]} />
+          <Bar isAnimationActive={false} dataKey="stopped" name="توقفت" fill="#8a3b3b" radius={[3, 3, 0, 0]} />
+          <Line isAnimationActive={false} type="monotone" dataKey="active" name="نشطة" stroke={GOLD} strokeWidth={2.5} dot={{ r: 3, fill: GOLD }} />
+        </ComposedChart>
       </ResponsiveContainer>
     </div>
   );

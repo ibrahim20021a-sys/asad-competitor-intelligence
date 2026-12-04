@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge, Card, List, Notice } from "@/components/ui";
-import type { AudienceResult, ComparisonResult, ContentResult } from "@/lib/ai/schemas";
+import type { AudienceResult, ComparisonResult, ContentResult, IdeasResult } from "@/lib/ai/schemas";
+import { CopyButton } from "@/components/CopyButton";
 import type { BudgetEstimate } from "@/lib/budget/estimate";
 import { fmtMoney, fmtNum, platformLabel } from "@/lib/format";
 
@@ -306,6 +307,64 @@ export function ComparisonView({ result }: { result: ComparisonStored }) {
       </div>
       <Card title="توصيات لاصعد" className="avoid-break"><List items={ai.recommendations_for_asad} /></Card>
       <Notice tone="warn" title="حدود البيانات"><List items={ai.data_limitations} /></Notice>
+    </div>
+  );
+}
+
+export function IdeasView({ result, refs }: { result: IdeasResult & { brief?: string | null }; refs?: AdRefs }) {
+  return (
+    <div className="space-y-4">
+      <Card title="التموضع المقترح" className="avoid-break">
+        <p className="text-sm leading-8 text-ink-200">{result.positioning}</p>
+        {result.brief ? <p className="mt-2 text-xs text-ink-400">هدف الحملة المُدخل: {result.brief}</p> : null}
+      </Card>
+      <Notice tone="info">
+        النصوص مقترحات جاهزة للتعديل. ما بين [أقواس مربعة] يُستبدل ببيانات العميل الحقيقية قبل النشر؛ لم يُخترع أي عرض للعميل.
+      </Notice>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {result.ideas.map((idea, i) => {
+          const copy = [idea.hook, idea.primary_text, idea.headline && `العنوان: ${idea.headline}`, idea.cta && `الزر: ${idea.cta}`]
+            .filter(Boolean)
+            .join("\n\n");
+          return (
+            <article key={i} className="avoid-break flex flex-col rounded-2xl border border-ink-700 bg-ink-850 p-5">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-gold-500 text-sm font-bold text-black">{i + 1}</span>
+                <h3 className="font-bold text-ink-100">{idea.title}</h3>
+              </div>
+              <div className="mb-3 flex flex-wrap gap-1.5">
+                {idea.format ? <Badge tone="gold">{idea.format}</Badge> : null}
+                {idea.angle ? <Badge>{idea.angle}</Badge> : null}
+              </div>
+              <div className="flex-1 space-y-2 rounded-xl border border-gold-700/40 bg-ink-900 p-3 text-sm leading-7">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-xs text-gold-400">نص الإعلان</span>
+                  <CopyButton text={copy} />
+                </div>
+                {idea.hook ? <p className="font-semibold text-ink-100">{idea.hook}</p> : null}
+                {idea.primary_text ? <p className="whitespace-pre-line text-ink-200">{idea.primary_text}</p> : null}
+                {idea.headline ? <p className="text-xs text-ink-300">العنوان: <span className="text-ink-100">{idea.headline}</span></p> : null}
+                {idea.cta ? <p className="text-xs text-ink-300">الزر: <span className="text-ink-100">{idea.cta}</span></p> : null}
+              </div>
+              <dl className="mt-3 space-y-1.5 text-xs leading-6">
+                {idea.visual_direction ? <div><dt className="inline text-ink-400">التصميم: </dt><dd className="inline text-ink-200">{idea.visual_direction}</dd></div> : null}
+                {idea.counters ? (
+                  <div>
+                    <dt className="inline text-ink-400">تواجه: </dt>
+                    <dd className="inline text-ink-200">{idea.counters}<Evidence ids={idea.evidence_ad_ids} refs={refs} /></dd>
+                  </div>
+                ) : null}
+                {idea.why ? <div><dt className="inline text-ink-400">لماذا تنجح: </dt><dd className="inline text-ink-200">{idea.why}</dd></div> : null}
+              </dl>
+            </article>
+          );
+        })}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title="فجوات في السوق" className="avoid-break"><List items={result.market_gaps} /></Card>
+        <Card title="تجنّب (مستهلك عند المنافسين)" className="avoid-break"><List items={result.avoid} /></Card>
+      </div>
+      <Notice tone="warn" title="حدود البيانات"><List items={result.data_limitations} empty="—" /></Notice>
     </div>
   );
 }

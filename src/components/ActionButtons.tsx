@@ -51,6 +51,7 @@ const KIND_BTN: Record<AnalysisKind, string> = {
   audience: "استنتاج الجمهور المحتمل",
   budget: "تقدير الميزانية",
   comparison: "مقارنة",
+  ideas: "توليد أفكار إعلانية",
 };
 
 export function AnalyzeButton({
@@ -130,6 +131,28 @@ export function PrintButton() {
   return (
     <button className="btn-gold" onClick={() => window.print()}>
       <Printer className="h-4 w-4" /> تنزيل PDF / طباعة
+    </button>
+  );
+}
+
+export function StopAdButton({ adId, active }: { adId: string; active: boolean }) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  async function run() {
+    if (active && !window.confirm("تسجيل هذا الإعلان كمتوقف اليوم؟")) return;
+    setLoading(true);
+    try {
+      await apiCall(`/api/ads/${adId}`, "PATCH", { is_active: !active });
+      router.refresh();
+    } catch (e) {
+      window.alert((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+  return (
+    <button className="btn-ghost px-2 py-1 text-xs" onClick={run} disabled={loading} title={active ? "تسجيل توقف الإعلان" : "إعادة تفعيل"}>
+      {active ? "توقف" : "عاد"}
     </button>
   );
 }

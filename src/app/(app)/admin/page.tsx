@@ -20,6 +20,12 @@ const ACTION_LABELS: Record<string, string> = {
   "settings.update": "تعديل الإعدادات",
   "user.create": "إنشاء مستخدم",
   "user.update": "تعديل مستخدم",
+  "client.create": "إضافة عميل",
+  "client.update": "تعديل عميل",
+  "client.delete": "حذف عميل",
+  "ad.bulk_paste": "لصق جماعي",
+  "ad.stop": "تسجيل توقف إعلان",
+  "ad.reactivate": "إعادة تفعيل إعلان",
 };
 
 export default async function AdminPage() {

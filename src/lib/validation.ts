@@ -86,6 +86,19 @@ export const competitorInputSchema = z.object({
     ),
   notes: optionalText(4000),
   status: z.enum(["active", "archived"]).default("active"),
+  client_id: z
+    .string()
+    .optional()
+    .nullable()
+    .transform((v) => (v ? v : null))
+    .refine((v) => v === null || /^[0-9a-f-]{36}$/i.test(v), "عميل غير صالح"),
+});
+
+export const clientInputSchema = z.object({
+  name: z.string().trim().min(1, "اسم العميل مطلوب").max(160),
+  industry: optionalText(120),
+  brief: optionalText(4000),
+  status: z.enum(["active", "archived"]).default("active"),
 });
 
 export type CompetitorInput = z.infer<typeof competitorInputSchema>;
@@ -136,14 +149,16 @@ export const manualAdSchema = z
 
 export const analysisRequestSchema = z
   .object({
-    kind: z.enum(["content", "audience", "budget", "comparison"]),
+    kind: z.enum(["content", "audience", "budget", "comparison", "ideas"]),
     competitorIds: z.array(z.uuid("معرّف غير صالح")).min(1, "اختر منافساً واحداً على الأقل").max(8),
+    clientId: z.uuid("عميل غير صالح").optional().nullable(),
+    brief: z.string().trim().max(2000, "الوصف طويل جداً").optional().nullable(),
   })
   .refine((v) => v.kind !== "comparison" || v.competitorIds.length >= 2, {
     message: "المقارنة تتطلب منافسَين على الأقل",
     path: ["competitorIds"],
   })
-  .refine((v) => v.kind === "comparison" || v.competitorIds.length === 1, {
+  .refine((v) => ["comparison", "ideas"].includes(v.kind) || v.competitorIds.length === 1, {
     message: "هذا النوع من التحليل يعمل على منافس واحد",
     path: ["competitorIds"],
   });

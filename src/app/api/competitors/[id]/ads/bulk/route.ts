@@ -41,20 +41,40 @@ export const POST = withAuth(
     const withoutId = rows.filter((r) => !r.ad_archive_id);
 
     let inserted = 0;
+    let statusUpdated = 0;
     if (withId.length) {
-      const { data, error } = await supabase
+      // إعلانات محفوظة مسبقاً: لا تُكرَّر، لكن تُحدَّث حالتها إذا تغيّرت (لتتبّع التوقف/العودة)
+      const { data: existing, error: exErr } = await supabase
         .from("ads")
-        .upsert(withId, { onConflict: "competitor_id,ad_archive_id", ignoreDuplicates: true })
-        .select("id");
-      if (error) throw new Error("تعذّر الحفظ: " + error.message);
-      inserted += data?.length ?? 0;
+        .select("id,ad_archive_id,is_active")
+        .eq("competitor_id", id)
+        .in("ad_archive_id", withId.map((r) => r.ad_archive_id as string));
+      if (exErr) throw new Error(exErr.message);
+      const byId = new Map((existing ?? []).map((e) => [e.ad_archive_id as string, e]));
+      const fresh = withId.filter((r) => !byId.has(r.ad_archive_id as string));
+      for (const r of withId) {
+        const e = byId.get(r.ad_archive_id as string);
+        if (e && e.is_active !== r.is_active) {
+          const patch = r.is_active ? { is_active: true, stop_date: null } : { is_active: false, stop_date: new Date().toISOString() };
+          const { error } = await supabase.from("ads").update(patch).eq("id", e.id);
+          if (!error) statusUpdated++;
+        }
+      }
+      if (fresh.length) {
+        const { data, error } = await supabase
+          .from("ads")
+          .upsert(fresh, { onConflict: "competitor_id,ad_archive_id", ignoreDuplicates: true })
+          .select("id");
+        if (error) throw new Error("تعذّر الحفظ: " + error.message);
+        inserted += data?.length ?? 0;
+      }
     }
     if (withoutId.length) {
       const { data, error } = await supabase.from("ads").insert(withoutId).select("id");
       if (error) throw new Error("تعذّر الحفظ: " + error.message);
       inserted += data?.length ?? 0;
     }
-    await audit(user.id, "ad.bulk_paste", "competitor", id, { requested: rows.length, inserted });
-    return NextResponse.json({ inserted, skipped: rows.length - inserted }, { status: 201 });
+    await audit(user.id, "ad.bulk_paste", "competitor", id, { requested: rows.length, inserted, statusUpdated });
+    return NextResponse.json({ inserted, skipped: rows.length - inserted, statusUpdated }, { status: 201 });
   },
 );

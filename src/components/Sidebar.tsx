@@ -16,6 +16,7 @@ import {
   X,
   LogOut,
   UserCog,
+  Briefcase,
 } from "lucide-react";
 import { Logo } from "@/components/ui";
 import type { AppRole } from "@/lib/types";
@@ -23,6 +24,7 @@ import { ROLE_LABELS } from "@/lib/types";
 
 const NAV: { href: string; label: string; icon: typeof LayoutDashboard; roles?: AppRole[] }[] = [
   { href: "/dashboard", label: "لوحة التحكم", icon: LayoutDashboard },
+  { href: "/clients", label: "العملاء", icon: Briefcase },
   { href: "/competitors", label: "المنافسون", icon: Users },
   { href: "/ads", label: "الإعلانات", icon: Megaphone },
   { href: "/compare", label: "المقارنة", icon: GitCompare },

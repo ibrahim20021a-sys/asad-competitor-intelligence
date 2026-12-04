@@ -1,6 +1,6 @@
 import { ExternalLink, ImageOff } from "lucide-react";
 import { Badge } from "@/components/ui";
-import { DeleteButton } from "@/components/ActionButtons";
+import { DeleteButton, StopAdButton } from "@/components/ActionButtons";
 import type { Ad } from "@/lib/types";
 import { daysSince, fmtDate, fmtNum, platformLabel } from "@/lib/format";
 
@@ -80,6 +80,7 @@ export function AdCard({ ad, canEdit, competitorName }: { ad: Ad; canEdit: boole
               الوجهة <ExternalLink className="h-3 w-3" />
             </a>
           ) : null}
+          {canEdit ? <StopAdButton adId={ad.id} active={ad.is_active} /> : null}
           {canEdit ? <DeleteButton small url={`/api/ads/${ad.id}`} confirmText="حذف هذا الإعلان من قاعدة البيانات؟" label="" /> : null}
         </div>
       </div>

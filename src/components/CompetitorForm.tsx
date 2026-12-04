@@ -5,7 +5,15 @@ import { useRouter } from "next/navigation";
 import { apiCall } from "@/components/client-api";
 import type { Competitor } from "@/lib/types";
 
-export function CompetitorForm({ competitor }: { competitor?: Competitor }) {
+export function CompetitorForm({
+  competitor,
+  clients = [],
+  defaultClientId,
+}: {
+  competitor?: Competitor;
+  clients?: { id: string; name: string }[];
+  defaultClientId?: string;
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -24,6 +32,7 @@ export function CompetitorForm({ competitor }: { competitor?: Competitor }) {
       tags: f.get("tags"),
       notes: f.get("notes"),
       status: f.get("status") ?? "active",
+      client_id: f.get("client_id") || null,
     };
     setSaving(true);
     setError(null);
@@ -47,6 +56,13 @@ export function CompetitorForm({ competitor }: { competitor?: Competitor }) {
       <div className="md:col-span-2">
         <label className="label">اسم المنافس *</label>
         <input name="name" required maxLength={160} className="input" defaultValue={competitor?.name} />
+      </div>
+      <div>
+        <label className="label">العميل (منافس لمن؟)</label>
+        <select name="client_id" className="input" defaultValue={competitor?.client_id ?? defaultClientId ?? ""}>
+          <option value="">بدون عميل</option>
+          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
       </div>
       <div>
         <label className="label">القطاع</label>

@@ -60,11 +60,15 @@ export const POST = withAuth(
 
     const { data: existing } = await supabase
       .from("ads")
-      .select("ad_archive_id")
+      .select("ad_archive_id,is_active")
       .eq("competitor_id", id)
       .not("ad_archive_id", "is", null);
-    const have = new Set((existing ?? []).map((r) => r.ad_archive_id as string));
-    const candidates = outcome.candidates.map((c) => ({ ...c, duplicate: !!c.ad_archive_id && have.has(c.ad_archive_id) }));
+    const have = new Map((existing ?? []).map((r) => [r.ad_archive_id as string, r.is_active as boolean]));
+    const candidates = outcome.candidates.map((c) => {
+      const prev = c.ad_archive_id ? have.get(c.ad_archive_id) : undefined;
+      const duplicate = prev !== undefined;
+      return { ...c, duplicate, status_changed: duplicate && prev !== c.is_active };
+    });
 
     return NextResponse.json({ method, note, candidates, dropped: outcome.dropped });
   },

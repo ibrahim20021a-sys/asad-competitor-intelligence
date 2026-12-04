@@ -5,6 +5,7 @@ import {
   audiencePrompt,
   comparisonPrompt,
   contentPrompt,
+  ideasPrompt,
   type ComparisonExtra,
   type PromptCompetitor,
 } from "@/lib/ai/prompts";
@@ -12,11 +13,12 @@ import {
   audienceResultSchema,
   comparisonResultSchema,
   contentResultSchema,
+  ideasResultSchema,
 } from "@/lib/ai/schemas";
 import { estimateBudget, parseAssumptions, type BudgetEstimate } from "@/lib/budget/estimate";
 import { getSettings } from "@/lib/settings";
 import { ApiError } from "@/lib/api";
-import type { Ad, Analysis, AnalysisKind, Competitor, Profile } from "@/lib/types";
+import type { Ad, Analysis, AnalysisKind, Client, Competitor, Profile } from "@/lib/types";
 import { KIND_LABELS } from "@/lib/types";
 
 export function adRef(ad: Pick<Ad, "id">): string {
@@ -73,7 +75,14 @@ export async function runAnalysis(
   user: Profile,
   kind: AnalysisKind,
   competitorIds: string[],
+  opts: { clientId?: string | null; brief?: string | null } = {},
 ): Promise<Analysis> {
+  let client: Client | null = null;
+  if (opts.clientId) {
+    const { data } = await supabase.from("clients").select("*").eq("id", opts.clientId).maybeSingle();
+    if (!data) throw new ApiError(404, "العميل غير موجود");
+    client = data as Client;
+  }
   const { data: comps, error: cErr } = await supabase
     .from("competitors")
     .select("*")
@@ -102,14 +111,16 @@ export async function runAnalysis(
   ]);
 
   const title =
-    kind === "comparison"
-      ? `${KIND_LABELS[kind]}: ${competitors.map((c) => c.name).join(" × ")}`
-      : `${KIND_LABELS[kind]} — ${competitors[0].name}`;
+    kind === "ideas"
+      ? `${KIND_LABELS[kind]} — ${client?.name ?? competitors.map((c) => c.name).join(" × ")}`
+      : kind === "comparison"
+        ? `${KIND_LABELS[kind]}: ${competitors.map((c) => c.name).join(" × ")}`
+        : `${KIND_LABELS[kind]} — ${competitors[0].name}`;
 
   const save = async (row: Partial<Analysis>) => {
     const { data, error } = await supabase
       .from("analyses")
-      .insert({ kind, title, competitor_ids: competitorIds, created_by: user.id, ...row })
+      .insert({ kind, title, competitor_ids: competitorIds, created_by: user.id, client_id: client?.id ?? null, ...row })
       .select("*")
       .single();
     if (error) throw new Error("تعذّر حفظ التحليل: " + error.message);
@@ -162,6 +173,39 @@ export async function runAnalysis(
       const parsed = schema.safeParse(data);
       if (!parsed.success) throw new Error("استجابة النموذج لا تطابق البنية المطلوبة");
       return save({ result: parsed.data, input_summary: inputSummary, provider, model });
+    }
+
+    if (kind === "ideas") {
+      const { data: prev } = await supabase
+        .from("analyses")
+        .select("kind,result,competitor_ids,created_at")
+        .eq("status", "completed")
+        .in("kind", ["content", "comparison"])
+        .overlaps("competitor_ids", competitorIds)
+        .order("created_at", { ascending: false })
+        .limit(6);
+      const insights: string[] = [];
+      for (const a of prev ?? []) {
+        const r = a.result as { summary?: string; ai?: { summary?: string } } | null;
+        const text = r?.summary ?? r?.ai?.summary;
+        if (text) insights.push(`- ${text.slice(0, 600)}`);
+      }
+      const ideasClient = client
+        ? { name: client.name, industry: client.industry, brief: [client.brief, opts.brief].filter(Boolean).join("\n") || null }
+        : opts.brief
+          ? { name: "عميل اصعد", industry: competitors[0].industry, brief: opts.brief }
+          : null;
+      const pcs = competitors.map((c) => toPromptCompetitor(c, adsOf(c.id)));
+      const { system, user: u } = ideasPrompt(ideasClient, pcs, insights);
+      const { data, model } = await completeJson(cfg, system, u, 8000);
+      const parsed = ideasResultSchema.safeParse(data);
+      if (!parsed.success) throw new Error("استجابة النموذج لا تطابق البنية المطلوبة");
+      return save({
+        result: { ...parsed.data, brief: opts.brief ?? null },
+        input_summary: { ...inputSummary, insights_used: insights.length },
+        provider,
+        model,
+      });
     }
 
     // comparison

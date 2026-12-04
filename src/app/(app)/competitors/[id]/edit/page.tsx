@@ -13,6 +13,7 @@ export default async function EditCompetitor({ params }: { params: Promise<{ id:
   const { data } = await supabase.from("competitors").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const c = data as Competitor;
+  const { data: clients } = await supabase.from("clients").select("id,name").order("name");
   return (
     <>
       <PageHeader
@@ -24,7 +25,7 @@ export default async function EditCompetitor({ params }: { params: Promise<{ id:
           ) : null
         }
       />
-      <CompetitorForm competitor={c} />
+      <CompetitorForm competitor={c} clients={clients ?? []} />
     </>
   );
 }
