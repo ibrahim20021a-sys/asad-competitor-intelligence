@@ -4,6 +4,8 @@ import { ExternalLink, FileText, Pencil } from "lucide-react";
 import { AdCard } from "@/components/AdCard";
 import { AnalyzeButton, FetchAdsButton } from "@/components/ActionButtons";
 import { ManualAdForm } from "@/components/ManualAdForm";
+import { BulkPasteForm } from "@/components/BulkPasteForm";
+import { ImageAdForm } from "@/components/ImageAdForm";
 import { DistributionPie, TimelineChart } from "@/components/Charts";
 import { Badge, Card, EmptyState, Notice, PageHeader, Stat } from "@/components/ui";
 import { canEdit, requireUser } from "@/lib/auth";
@@ -123,8 +125,16 @@ export default async function CompetitorPage({
                   التحليلات تعمل على الإعلانات المحفوظة. افتح «عرض في مكتبة الإعلانات» من بطاقة المصادر، ثم استخدم «إدخال إعلان يدوياً» بالأسفل لكل إعلان تريد تحليله.
                 </Notice>
               ) : null}
-              <div className="border-t border-ink-800 pt-4">
-                <ManualAdForm competitorId={c.id} />
+              <div className="space-y-3 border-t border-ink-800 pt-4">
+                <div className="text-xs font-semibold text-ink-300">إضافة إعلانات</div>
+                <BulkPasteForm
+                  competitorId={c.id}
+                  libraryUrl={c.meta_page_ids[0] ? adLibraryPageUrl(c.meta_page_ids[0], c.country) : undefined}
+                />
+                <div className="flex flex-wrap items-start gap-2">
+                  <ImageAdForm competitorId={c.id} />
+                  <ManualAdForm competitorId={c.id} />
+                </div>
               </div>
             </div>
           ) : (

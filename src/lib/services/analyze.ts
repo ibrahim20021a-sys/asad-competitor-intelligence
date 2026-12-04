@@ -48,6 +48,12 @@ function toPromptCompetitor(c: Competitor, ads: Ad[]): PromptCompetitor {
               locations: a.target_locations,
             })
           : null,
+      visual: a.creative
+        ? [a.creative.visual.description, a.creative.visual.style, a.creative.offer && `العرض في الصورة: ${a.creative.offer}`, a.creative.cta && `الدعوة: ${a.creative.cta}`]
+            .filter(Boolean)
+            .join(" | ")
+            .slice(0, 500)
+        : null,
     })),
   };
 }

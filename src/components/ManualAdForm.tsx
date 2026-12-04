@@ -5,12 +5,30 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { apiCall } from "@/components/client-api";
 import { PLATFORM_LABELS } from "@/lib/format";
+import type { CreativeAnalysis } from "@/lib/ai/extract";
 
 const PLATFORMS = ["facebook", "instagram", "messenger", "audience_network", "threads", "whatsapp"];
 
-export function ManualAdForm({ competitorId }: { competitorId: string }) {
+export interface ManualAdPrefill {
+  body?: string;
+  link_title?: string | null;
+  image_url?: string;
+  creative?: CreativeAnalysis | null;
+}
+
+export function ManualAdForm({
+  competitorId,
+  prefill,
+  onDone,
+  embedded,
+}: {
+  competitorId: string;
+  prefill?: ManualAdPrefill;
+  onDone?: () => void;
+  embedded?: boolean;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!embedded);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -34,9 +52,12 @@ export function ManualAdForm({ competitorId }: { competitorId: string }) {
         stop_date: f.get("stop_date"),
         is_active: f.get("is_active") === "on",
         manual_note: f.get("manual_note"),
+        creative: prefill?.creative ?? null,
+        entry_method: prefill?.image_url ? "image" : "manual",
       });
       form.reset();
       setOpen(false);
+      onDone?.();
       router.refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -61,7 +82,7 @@ export function ManualAdForm({ competitorId }: { competitorId: string }) {
       </p>
       <div className="md:col-span-2">
         <label className="label">نص الإعلان *</label>
-        <textarea name="body" required minLength={3} rows={3} className="input" />
+        <textarea name="body" required minLength={3} rows={4} className="input" defaultValue={prefill?.body ?? ""} />
       </div>
       <div>
         <label className="label">معرّف الإعلان في المكتبة (Library ID)</label>
@@ -69,7 +90,7 @@ export function ManualAdForm({ competitorId }: { competitorId: string }) {
       </div>
       <div>
         <label className="label">العنوان</label>
-        <input name="link_title" className="input" />
+        <input name="link_title" className="input" defaultValue={prefill?.link_title ?? ""} />
       </div>
       <div className="md:col-span-2">
         <label className="label">الوصف</label>
@@ -77,7 +98,7 @@ export function ManualAdForm({ competitorId }: { competitorId: string }) {
       </div>
       <div>
         <label className="label">رابط الصورة (عام)</label>
-        <input name="image_url" dir="ltr" className="input" />
+        <input name="image_url" dir="ltr" className="input" defaultValue={prefill?.image_url ?? ""} readOnly={!!prefill?.image_url} />
       </div>
       <div>
         <label className="label">رابط الوجهة</label>
@@ -115,7 +136,7 @@ export function ManualAdForm({ competitorId }: { competitorId: string }) {
       {error ? <p className="md:col-span-2 rounded-lg bg-red-950/50 p-3 text-sm text-red-300">{error}</p> : null}
       <div className="flex gap-2 md:col-span-2">
         <button className="btn-gold" disabled={saving}>{saving ? "جارٍ الحفظ…" : "حفظ الإعلان"}</button>
-        <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>إلغاء</button>
+        <button type="button" className="btn-ghost" onClick={() => (onDone ? onDone() : setOpen(false))}>إلغاء</button>
       </div>
     </form>
   );

@@ -57,6 +57,8 @@ export interface Ad {
   target_gender: string | null;
   target_locations: unknown;
   manual_note: string | null;
+  creative: import("@/lib/ai/extract").CreativeAnalysis | null;
+  entry_method: string | null;
   fetched_at: string;
   created_at: string;
 }

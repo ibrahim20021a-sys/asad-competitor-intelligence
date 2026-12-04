@@ -1,0 +1,71 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { ApiError, readJson, withAuth } from "@/lib/api";
+import { getSettings } from "@/lib/settings";
+import { completeJson, resolveAiConfig } from "@/lib/ai/provider";
+import { heuristicParse, PASTE_SYSTEM, verifyAiPasted, type ParseOutcome } from "@/lib/ai/extract";
+
+export const maxDuration = 60;
+
+const bodySchema = z.object({
+  text: z.string().trim().min(20, "الصق نص صفحة المكتبة كاملاً (النص قصير جداً)").max(120_000, "النص طويل جداً؛ الصق 30 إعلاناً كحد أقصى في المرة"),
+});
+
+/** يحوّل نصاً منسوخاً من مكتبة الإعلانات إلى إعلانات مرشّحة للمعاينة (لا يحفظ شيئاً). */
+export const POST = withAuth(
+  ["admin", "analyst"],
+  async ({ supabase }, req: Request, ctx: { params: Promise<{ id: string }> }) => {
+    const { id } = await ctx.params;
+    const { text } = bodySchema.parse(await readJson(req));
+    const { data: comp } = await supabase.from("competitors").select("id").eq("id", id).maybeSingle();
+    if (!comp) throw new ApiError(404, "المنافس غير موجود");
+
+    const s = await getSettings(["ai_provider", "ai_model", "gemini_api_key", "anthropic_api_key", "openai_api_key"]);
+    const cfg = resolveAiConfig(s);
+    let outcome: ParseOutcome | null = null;
+    let method: "ai" | "heuristic" = "heuristic";
+    let note: string | null = null;
+
+    if (cfg.apiKey) {
+      try {
+        const { data } = await completeJson(
+          { provider: cfg.provider, apiKey: cfg.apiKey, model: cfg.model, timeoutMs: 45_000 },
+          PASTE_SYSTEM,
+          text,
+          8000,
+        );
+        outcome = verifyAiPasted(text, data);
+        method = "ai";
+      } catch (e) {
+        note = "تعذّر الاستخراج الذكي (" + (e as Error).message + ")، فاستُخدم الاستخراج التلقائي البسيط.";
+      }
+    } else {
+      note = "لا يوجد مفتاح ذكاء اصطناعي؛ استُخدم الاستخراج التلقائي البسيط.";
+    }
+
+    if (!outcome || outcome.candidates.length === 0) {
+      const h = heuristicParse(text);
+      if (h.length) {
+        outcome = { candidates: h, dropped: outcome?.dropped ?? [] };
+        method = "heuristic";
+      }
+    }
+
+    if (!outcome || outcome.candidates.length === 0) {
+      throw new ApiError(
+        422,
+        "لم أجد إعلانات في النص. افتح صفحة المنافس في مكتبة الإعلانات، اضغط Ctrl+A ثم Ctrl+C (أو حدّد الكل ونسخ في الهاتف)، والصق هنا.",
+      );
+    }
+
+    const { data: existing } = await supabase
+      .from("ads")
+      .select("ad_archive_id")
+      .eq("competitor_id", id)
+      .not("ad_archive_id", "is", null);
+    const have = new Set((existing ?? []).map((r) => r.ad_archive_id as string));
+    const candidates = outcome.candidates.map((c) => ({ ...c, duplicate: !!c.ad_archive_id && have.has(c.ad_archive_id) }));
+
+    return NextResponse.json({ method, note, candidates, dropped: outcome.dropped });
+  },
+);

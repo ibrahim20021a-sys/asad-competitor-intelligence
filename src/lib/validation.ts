@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { creativeSchema } from "@/lib/ai/extract";
 import { normalizeSocialUrl, parsePageIds } from "@/lib/meta/parse";
 
 const optionalText = (max: number) =>
@@ -125,6 +126,8 @@ export const manualAdSchema = z
     stop_date: isoDate,
     is_active: z.boolean().default(true),
     manual_note: optionalText(1000),
+    creative: creativeSchema.nullable().optional(),
+    entry_method: z.enum(["manual", "image"]).default("manual"),
   })
   .refine((v) => !v.start_date || !v.stop_date || v.start_date <= v.stop_date, {
     message: "تاريخ الإيقاف يجب أن يكون بعد تاريخ البدء",

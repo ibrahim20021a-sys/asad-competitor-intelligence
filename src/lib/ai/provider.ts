@@ -221,3 +221,65 @@ export async function completeJson(
   }
   throw lastErr;
 }
+
+/** يقرأ صورة عبر Gemini (متعدد الوسائط) ويعيد JSON. مع إعادة محاولة عند الازدحام. */
+export async function geminiVisionJson(opts: {
+  apiKey: string;
+  model?: string | null;
+  system: string;
+  prompt: string;
+  image: { mimeType: string; base64: string };
+  fetchImpl?: typeof fetch;
+  retryDelaysMs?: number[];
+}): Promise<{ data: unknown; model: string }> {
+  const f = opts.fetchImpl ?? fetch;
+  const model = opts.model?.startsWith("gemini") ? opts.model : DEFAULT_MODELS.gemini;
+  if (!opts.apiKey) throw new AiError("لم يُضبط مفتاح Gemini (مطلوب لقراءة الصور)", "missing_key");
+  const once = () =>
+    withTimeout(90_000, async (signal) => {
+      const res = await f(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          signal,
+          headers: { "content-type": "application/json", "x-goog-api-key": opts.apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: opts.system }] },
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  { inline_data: { mime_type: opts.image.mimeType, data: opts.image.base64 } },
+                  { text: opts.prompt },
+                ],
+              },
+            ],
+            generationConfig: { responseMimeType: "application/json", maxOutputTokens: 4096 },
+          }),
+        },
+      );
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = (body as { error?: { message?: string } }).error?.message ?? "";
+        if (res.status === 400 && /API key/i.test(msg)) throw new AiError("مفتاح Gemini غير صالح", "auth");
+        throw httpError("Gemini", res.status, body);
+      }
+      const text = (
+        (body as { candidates?: { content?: { parts?: { text?: string }[] } }[] }).candidates?.[0]?.content
+          ?.parts ?? []
+      )
+        .map((p) => p.text ?? "")
+        .join("");
+      if (!text) throw new AiError("لم يتمكن Gemini من قراءة الصورة", "empty");
+      return { data: extractJson(text), model };
+    });
+  const delays = opts.retryDelaysMs ?? [3000, 8000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await once();
+    } catch (e) {
+      if (!(e instanceof AiError && RETRYABLE.has(e.code)) || attempt >= delays.length) throw e;
+      await new Promise((r) => setTimeout(r, delays[attempt]));
+    }
+  }
+}

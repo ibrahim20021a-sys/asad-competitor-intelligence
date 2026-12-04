@@ -12,7 +12,9 @@ export function AdCard({ ad, canEdit, competitorName }: { ad: Ad; canEdit: boole
       <div className="flex flex-wrap items-center gap-1.5 border-b border-ink-800 p-3">
         {ad.is_active ? <Badge tone="green">نشط</Badge> : <Badge tone="gray">متوقف</Badge>}
         {ad.source === "manual" ? (
-          <Badge tone="blue" title="أُدخل يدوياً من مصدر عام — ليس من الواجهة البرمجية">إدخال يدوي</Badge>
+          <Badge tone="blue" title="أُدخل يدوياً من مصدر عام — ليس من الواجهة البرمجية">
+            {ad.entry_method === "bulk_paste" ? "لصق من المكتبة" : ad.entry_method === "image" ? "من صورة" : "إدخال يدوي"}
+          </Badge>
         ) : (
           <Badge tone="gold">Meta API</Badge>
         )}
@@ -50,6 +52,17 @@ export function AdCard({ ad, canEdit, competitorName }: { ad: Ad; canEdit: boole
           </div>
         ) : null}
         {ad.eu_total_reach ? <div className="text-xs text-ink-300">وصول الاتحاد الأوروبي المنشور: {fmtNum(ad.eu_total_reach)}</div> : null}
+        {ad.creative ? (
+          <details className="rounded-lg border border-ink-700 bg-ink-900 p-2 text-xs leading-6 text-ink-300">
+            <summary className="cursor-pointer text-gold-400">التحليل البصري للصورة</summary>
+            {ad.creative.visual.description ? <div>الوصف: {ad.creative.visual.description}</div> : null}
+            {ad.creative.visual.style ? <div>الأسلوب: {ad.creative.visual.style}</div> : null}
+            {ad.creative.visual.dominant_colors.length ? <div>الألوان: {ad.creative.visual.dominant_colors.join("، ")}</div> : null}
+            {ad.creative.offer ? <div>العرض: {ad.creative.offer}</div> : null}
+            {ad.creative.cta ? <div>الدعوة لإجراء: {ad.creative.cta}</div> : null}
+            {ad.creative.quality_notes.length ? <div>ملاحظات: {ad.creative.quality_notes.join(" • ")}</div> : null}
+          </details>
+        ) : null}
         {ad.manual_note ? <div className="text-xs text-sky-300">ملاحظة المصدر: {ad.manual_note}</div> : null}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink-800 p-3 text-xs text-ink-400">

@@ -1,0 +1,60 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { ApiError, readJson, withAuth } from "@/lib/api";
+import { adLibraryAdUrl } from "@/lib/meta/parse";
+import { audit } from "@/lib/audit";
+
+const adSchema = z.object({
+  ad_archive_id: z.string().regex(/^\d{6,25}$/).nullable(),
+  body: z.string().trim().min(3).max(5000),
+  link_title: z.string().trim().max(300).nullable().optional(),
+  start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  is_active: z.boolean(),
+  platforms: z.array(z.enum(["facebook", "instagram", "messenger", "audience_network", "threads", "whatsapp"])).max(6),
+});
+
+const bodySchema = z.object({ ads: z.array(adSchema).min(1, "اختر إعلاناً واحداً على الأقل").max(60) });
+
+export const POST = withAuth(
+  ["admin", "analyst"],
+  async ({ user, supabase }, req: Request, ctx: { params: Promise<{ id: string }> }) => {
+    const { id } = await ctx.params;
+    const { ads } = bodySchema.parse(await readJson(req));
+    const { data: comp } = await supabase.from("competitors").select("id").eq("id", id).maybeSingle();
+    if (!comp) throw new ApiError(404, "المنافس غير موجود");
+
+    const rows = ads.map((a) => ({
+      competitor_id: id,
+      source: "manual",
+      entry_method: "bulk_paste",
+      ad_archive_id: a.ad_archive_id,
+      body: a.body,
+      link_title: a.link_title ?? null,
+      start_date: a.start_date ? new Date(a.start_date + "T00:00:00Z").toISOString() : null,
+      is_active: a.is_active,
+      platforms: a.platforms,
+      library_url: a.ad_archive_id ? adLibraryAdUrl(a.ad_archive_id) : null,
+      manual_note: "لصق جماعي من مكتبة الإعلانات",
+      created_by: user.id,
+    }));
+    const withId = rows.filter((r) => r.ad_archive_id);
+    const withoutId = rows.filter((r) => !r.ad_archive_id);
+
+    let inserted = 0;
+    if (withId.length) {
+      const { data, error } = await supabase
+        .from("ads")
+        .upsert(withId, { onConflict: "competitor_id,ad_archive_id", ignoreDuplicates: true })
+        .select("id");
+      if (error) throw new Error("تعذّر الحفظ: " + error.message);
+      inserted += data?.length ?? 0;
+    }
+    if (withoutId.length) {
+      const { data, error } = await supabase.from("ads").insert(withoutId).select("id");
+      if (error) throw new Error("تعذّر الحفظ: " + error.message);
+      inserted += data?.length ?? 0;
+    }
+    await audit(user.id, "ad.bulk_paste", "competitor", id, { requested: rows.length, inserted });
+    return NextResponse.json({ inserted, skipped: rows.length - inserted }, { status: 201 });
+  },
+);
