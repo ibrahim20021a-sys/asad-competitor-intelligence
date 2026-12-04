@@ -79,7 +79,8 @@ export const ideasResultSchema = z.object({
         evidence_ad_ids: strList,
       }),
     )
-    .default([]),
+    .default([])
+    .transform((list) => list.slice(0, 8)),
   avoid: strList,
   data_limitations: strList,
 });

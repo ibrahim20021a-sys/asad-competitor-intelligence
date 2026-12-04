@@ -68,3 +68,17 @@ describe("retry on transient overload", () => {
     await expect(completeJson({ provider: "gemini", apiKey: "k", fetchImpl: busy }, "s", "u", 100, [1, 1])).rejects.toMatchObject({ code: "overloaded" });
   });
 });
+
+describe("retry on malformed JSON", () => {
+  it("retries once when the model returns broken JSON", async () => {
+    let n = 0;
+    const fetchImpl = (async () => {
+      n++;
+      const text = n === 1 ? '{"ideas":[{"title":"مقطوع' : '{"ok":true}';
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }));
+    }) as unknown as typeof fetch;
+    const r = await completeJson({ provider: "gemini", apiKey: "k", fetchImpl }, "s", "u", 100, [1, 1]);
+    expect(r.data).toEqual({ ok: true });
+    expect(n).toBe(2);
+  });
+});

@@ -195,7 +195,7 @@ export function resolveAiConfig(s: Record<string, string | null>): {
   return { provider, apiKey: apiKey ?? null, model: matches ? m : null };
 }
 
-const RETRYABLE = new Set(["overloaded", "rate_limited", "timeout"]);
+const RETRYABLE = new Set(["overloaded", "rate_limited", "timeout", "bad_json"]);
 
 /**
  * طلب JSON مع إعادة محاولة تلقائية عند الازدحام المؤقت أو تجاوز الحد (شائع في الفئات المجانية).

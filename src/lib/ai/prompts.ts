@@ -156,7 +156,7 @@ export function ideasPrompt(client: IdeasClient | null, list: PromptCompetitor[]
   "avoid": ["ما يجب تجنبه لأنه مستهلك عند المنافسين"],
   "data_limitations": ["..."]
 }
-قدّم من 5 إلى 7 أفكار.`;
+قدّم 6 أفكار بالضبط، لا أكثر. اجعل primary_text بين 25 و60 كلمة، وكل حقل آخر جملة واحدة قصيرة. market_gaps وavoid: 3 بنود كحد أقصى لكل منهما.`;
   const user = `العميل:\n${JSON.stringify(client ?? { name: "عميل اصعد", industry: null, brief: null })}\n\nالمنافسون وإعلاناتهم (JSON):\n${JSON.stringify(list.map(compactCompetitor))}\n\nخلاصات تحليلات سابقة:\n${insights.length ? insights.join("\n") : "لا يوجد"}`;
   return { system, user };
 }

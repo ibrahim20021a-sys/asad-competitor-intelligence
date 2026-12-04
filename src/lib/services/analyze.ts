@@ -197,7 +197,7 @@ export async function runAnalysis(
           : null;
       const pcs = competitors.map((c) => toPromptCompetitor(c, adsOf(c.id)));
       const { system, user: u } = ideasPrompt(ideasClient, pcs, insights);
-      const { data, model } = await completeJson(cfg, system, u, 8000);
+      const { data, model } = await completeJson(cfg, system, u, 16000);
       const parsed = ideasResultSchema.safeParse(data);
       if (!parsed.success) throw new Error("استجابة النموذج لا تطابق البنية المطلوبة");
       return save({
