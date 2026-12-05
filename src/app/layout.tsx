@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Spotlight } from "@/components/fx/Spotlight";
 
 export const metadata: Metadata = {
   title: { default: "ASعد Competitor Intelligence", template: "%s | ASعد CI" },
@@ -16,7 +17,10 @@ export const viewport: Viewport = { themeColor: "#070708", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" className="h-full antialiased">
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {children}
+        <Spotlight />
+      </body>
     </html>
   );
 }

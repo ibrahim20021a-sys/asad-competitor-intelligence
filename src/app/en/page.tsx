@@ -7,6 +7,8 @@ import { RefCapture } from "@/components/RefCapture";
 import { InstallApp } from "@/components/InstallApp";
 import { AuroraBackground } from "@/components/fx/AuroraBackground";
 import { Reveal } from "@/components/fx/Reveal";
+import { Radar } from "@/components/fx/Radar";
+import { Tilt } from "@/components/fx/Tilt";
 
 const FEATURES = [
   { icon: ClipboardPaste, title: "All competitor ads in one paste", text: "Copy a competitor's page from the Meta Ad Library and paste it. Every ad is extracted with its dates and status, without duplicates." },
@@ -77,6 +79,9 @@ export default function EnglishLanding() {
 
       <section className="relative isolate overflow-hidden">
         <AuroraBackground fixed={false} intensity={1.2} />
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-6 -z-10 -translate-x-1/2 opacity-25 [mask-image:radial-gradient(circle,#000_30%,transparent_65%)]">
+          <Radar size={720} labels={false} />
+        </div>
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-16 text-center sm:pt-24">
           <div className="mx-auto mb-5 inline-flex rounded-full border border-gold-700/60 bg-gold-500/5 px-3 py-1 text-xs text-gold-300">Competitor ad intelligence for MENA</div>
           <h1 className="animate-enter mx-auto max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
@@ -90,12 +95,12 @@ export default function EnglishLanding() {
             <a href="#try" className="btn-ghost px-6 py-3 text-base">Try the analysis now ↓</a>
           </div>
           <p className="mt-4 text-xs text-ink-500">No credit card • Cancel anytime • Public, official data only</p>
-          <div className="animate-float relative mx-auto mt-14 max-w-5xl">
+          <Tilt className="relative mx-auto mt-14 max-w-5xl"><div className="animate-float relative">
             <div className="absolute -inset-4 rounded-[2rem] bg-gold-500/10 blur-2xl" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/landing-ideas.jpg" alt="Asad CI ad ideas screen — demo data" className="relative w-full rounded-2xl border border-ink-700 shadow-2xl shadow-black/60" />
             <p className="relative mt-2 text-[11px] text-ink-500">Real screenshot with demo data. The app interface is in Arabic; AI outputs can be in English.</p>
-          </div>
+          </div></Tilt>
         </div>
       </section>
 

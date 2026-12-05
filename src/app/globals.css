@@ -88,6 +88,14 @@ body {
   &:hover {
     border-color: rgba(212, 175, 55, 0.28);
     box-shadow: 0 10px 40px -20px rgba(212, 175, 55, 0.25);
+    background-image:
+      radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(212, 175, 55, 0.09), transparent 45%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 40%);
+  }
+}
+@utility spot {
+  &:hover {
+    background-image: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(212, 175, 55, 0.1), transparent 45%);
   }
 }
 @utility gold-text {
@@ -143,6 +151,17 @@ body {
 @keyframes drawer-in {
   from { transform: translateX(100%); }
   to { transform: none; }
+}
+@keyframes radar-blip {
+  0% { opacity: 0; transform: scale(0.4); }
+  6% { opacity: 1; transform: scale(1.15); }
+  14% { transform: scale(1); }
+  70% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+@keyframes radar-ping {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(5); opacity: 0; }
 }
 @keyframes spin-slow {
   to { transform: rotate(360deg); }

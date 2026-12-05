@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AuroraBackground } from "@/components/fx/AuroraBackground";
+import { AuthLayout } from "@/components/fx/AuthLayout";
 import Link from "next/link";
 import { SignupForm } from "@/components/SignupForm";
 import { GoogleButton, OrDivider } from "@/components/GoogleButton";
@@ -11,8 +11,7 @@ export const metadata: Metadata = { title: "Start your free trial" };
 
 export default function EnSignup() {
   return (
-    <main className="relative isolate grid min-h-screen place-items-center overflow-hidden p-4">
-      <AuroraBackground />
+    <AuthLayout lang="en">
       <Track event="signup_view" />
       <div className="w-full max-w-md">
         <div className="card glow-border animate-enter bg-ink-850/80 backdrop-blur-xl">
@@ -28,6 +27,6 @@ export default function EnSignup() {
           Have an account? <Link href="/en/login" className="text-gold-400 hover:underline">Sign in</Link> · <Link href="/" className="hover:text-gold-400" lang="ar">العربية</Link>
         </p>
       </div>
-    </main>
+    </AuthLayout>
   );
 }

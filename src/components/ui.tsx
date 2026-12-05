@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/fx/CountUp";
 import Link from "next/link";
 import clsx from "clsx";
 import { AlertTriangle, Info, XCircle, CheckCircle2 } from "lucide-react";
@@ -52,7 +53,9 @@ export function Stat({ label, value, hint }: { label: string; value: React.React
     <div className="card group relative overflow-hidden hover:-translate-y-0.5">
       <div className="pointer-events-none absolute -left-10 -top-10 h-24 w-24 rounded-full bg-gold-500/10 blur-2xl transition duration-500 group-hover:bg-gold-500/20" />
       <div className="text-xs text-ink-300">{label}</div>
-      <div className="mt-2 text-2xl font-bold text-gold-400 transition group-hover:drop-shadow-[0_0_10px_rgba(212,175,55,.5)]">{value}</div>
+      <div className="mt-2 text-2xl font-bold text-gold-400 transition group-hover:drop-shadow-[0_0_10px_rgba(212,175,55,.5)]">
+        {typeof value === "string" && /^[\d٠-٩,.٬]+$/.test(value) ? <CountUp value={value} /> : value}
+      </div>
       {hint ? <div className="mt-1 text-xs text-ink-400">{hint}</div> : null}
     </div>
   );

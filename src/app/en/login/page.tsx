@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AuroraBackground } from "@/components/fx/AuroraBackground";
+import { AuthLayout } from "@/components/fx/AuthLayout";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "@/components/LoginForm";
@@ -10,8 +10,7 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function EnLogin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   return (
-    <main className="relative isolate grid min-h-screen place-items-center overflow-hidden p-4">
-      <AuroraBackground />
+    <AuthLayout lang="en">
       <div className="w-full max-w-sm">
         <div className="card glow-border animate-enter bg-ink-850/80 backdrop-blur-xl">
           <h1 className="mb-1 text-lg font-bold">Sign in</h1>
@@ -26,6 +25,6 @@ export default async function EnLogin({ searchParams }: { searchParams: Promise<
         </div>
         <p className="mt-6 text-center text-sm text-ink-400">New here? <Link href="/en/signup" className="text-gold-400 hover:underline">Start a free trial</Link></p>
       </div>
-    </main>
+    </AuthLayout>
   );
 }

@@ -20,6 +20,8 @@ import { RefCapture } from "@/components/RefCapture";
 import { InstallApp } from "@/components/InstallApp";
 import { AuroraBackground } from "@/components/fx/AuroraBackground";
 import { Reveal } from "@/components/fx/Reveal";
+import { Radar } from "@/components/fx/Radar";
+import { Tilt } from "@/components/fx/Tilt";
 
 export const metadata: Metadata = {
   title: { absolute: "اصعد CI — اعرف شنو يعلن منافسك وتفوّق عليه" },
@@ -74,6 +76,9 @@ export default function Landing() {
       {/* البطل */}
       <section className="relative isolate overflow-hidden">
         <AuroraBackground fixed={false} intensity={1.2} />
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-6 -z-10 -translate-x-1/2 opacity-25 [mask-image:radial-gradient(circle,#000_30%,transparent_65%)]">
+          <Radar size={720} labels={false} />
+        </div>
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-16 text-center sm:pt-24">
           <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-gold-700/60 bg-gold-500/5 px-3 py-1 text-xs text-gold-300">
             أول منصة عربية لتحليل إعلانات المنافسين
@@ -94,7 +99,7 @@ export default function Landing() {
           </div>
           <p className="mt-4 text-xs text-ink-500">بدون بطاقة دفع • تلغي متى ما تريد • بيانات عامة ورسمية فقط</p>
 
-          <div className="animate-float relative mx-auto mt-14 max-w-5xl">
+          <Tilt className="relative mx-auto mt-14 max-w-5xl"><div className="animate-float relative">
             <div className="absolute -inset-4 rounded-[2rem] bg-gold-500/10 blur-2xl" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -104,7 +109,7 @@ export default function Landing() {
               loading="eager"
             />
             <p className="relative mt-2 text-[11px] text-ink-500">لقطة حقيقية من المنصة ببيانات توضيحية.</p>
-          </div>
+          </div></Tilt>
         </div>
       </section>
 
