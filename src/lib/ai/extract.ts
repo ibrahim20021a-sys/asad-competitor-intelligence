@@ -71,11 +71,24 @@ export function extractStartDate(chunk: string): string | null {
   }
   m = t.match(/(?:Started running on|First shown:?|بدأ[^\n\d]{0,25}?|أول ظهور:?)\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/iu);
   if (m) return iso(+m[1], +m[2], +m[3]);
-  // تيك توك: First shown: 11/01/2026 (شهر/يوم/سنة) أو Nov 1, 2026
-  m = t.match(/(?:First shown|أول ظهور):?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
-  if (m) return iso(+m[3], +m[1], +m[2]);
-  m = t.match(/(?:First shown|أول ظهور):?\s*([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/i);
+  return labeledDate(t, "(?:First shown|أول ظهور)");
+}
+
+/** تاريخ بعد عنوان (مثل First shown / Last shown): YYYY/MM/DD، أو D/M/YYYY، أو Mon D, YYYY. */
+export function labeledDate(text: string, label: string): string | null {
+  const t = text.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  let m = t.match(new RegExp(`${label}:?\\s*(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})`, "i"));
+  if (m) return iso(+m[1], +m[2], +m[3]);
+  m = t.match(new RegExp(`${label}:?\\s*(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4})`, "i"));
+  if (m) {
+    const a = +m[1], b = +m[2];
+    // اليوم أكبر من 12 يحسم الترتيب؛ وإلا نفترض شهر/يوم (واجهة تيك توك الإنكليزية)
+    return a > 12 ? iso(+m[3], b, a) : iso(+m[3], a, b);
+  }
+  m = t.match(new RegExp(`${label}:?\\s*([A-Za-z]+)\\.?\\s+(\\d{1,2}),?\\s+(\\d{4})`, "i"));
   if (m) return iso(+m[3], MONTHS[m[1].toLowerCase()] ?? 0, +m[2]);
+  m = t.match(new RegExp(`${label}:?\\s*(\\d{1,2})\\s+([A-Za-z]+)\\.?,?\\s+(\\d{4})`, "i"));
+  if (m) return iso(+m[3], MONTHS[m[2].toLowerCase()] ?? 0, +m[1]);
   return null;
 }
 

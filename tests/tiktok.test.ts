@@ -22,3 +22,13 @@ describe("tiktok support", () => {
     expect(tiktokLibraryUrl("مطعم")).toContain("library.tiktok.com/ads");
   });
 });
+
+import { labeledDate } from "@/lib/ai/extract";
+describe("labeledDate", () => {
+  it("handles orders and day>12 disambiguation", () => {
+    expect(labeledDate("Last shown: 12/04/2026", "(?:Last shown)")).toBe("2026-12-04");
+    expect(labeledDate("Last shown: 25/04/2026", "(?:Last shown)")).toBe("2026-04-25");
+    expect(labeledDate("Last shown: 3 Nov 2026", "(?:Last shown)")).toBe("2026-11-03");
+    expect(labeledDate("nothing", "(?:Last shown)")).toBeNull();
+  });
+});

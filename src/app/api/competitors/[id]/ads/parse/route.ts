@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ApiError, readJson, withAuth } from "@/lib/api";
 import { getSettings } from "@/lib/settings";
 import { completeJson, resolveAiConfig } from "@/lib/ai/provider";
-import { heuristicParse, PASTE_SYSTEM, verifyAiPasted, type ParseOutcome } from "@/lib/ai/extract";
+import { extractStartDate, heuristicParse, labeledDate, PASTE_SYSTEM, splitByLibraryId, verifyAiPasted, type ParseOutcome } from "@/lib/ai/extract";
 
 export const maxDuration = 60;
 
@@ -66,7 +66,17 @@ export const POST = withAuth(
       .not("ad_archive_id", "is", null);
     const have = new Map((existing ?? []).map((r) => [r.ad_archive_id as string, r.is_active as boolean]));
     if (source === "tiktok") {
-      for (const c of outcome.candidates) if (!c.platforms.includes("tiktok")) c.platforms = ["tiktok", ...c.platforms.filter((p) => p !== "facebook" && p !== "instagram")];
+      // تواريخ وحالة تيك توك تُحسب حتمياً من النص (لا نعتمد على تفسير الذكاء الاصطناعي لترتيب اليوم/الشهر)
+      const chunks = new Map(splitByLibraryId(text).map((x) => [x.id, x.chunk]));
+      const now = Date.now();
+      for (const c of outcome.candidates) {
+        if (!c.platforms.includes("tiktok")) c.platforms = ["tiktok", ...c.platforms.filter((p) => p !== "facebook" && p !== "instagram")];
+        const chunk = c.ad_archive_id ? chunks.get(c.ad_archive_id) : undefined;
+        if (!chunk) continue;
+        c.start_date = extractStartDate(chunk) ?? c.start_date;
+        const last = labeledDate(chunk, "(?:Last shown|آخر ظهور)");
+        if (last) c.is_active = now - new Date(last + "T23:59:59Z").getTime() <= 3 * 86_400_000;
+      }
     }
     const candidates = outcome.candidates.map((c) => {
       const prev = c.ad_archive_id ? have.get(c.ad_archive_id) : undefined;
