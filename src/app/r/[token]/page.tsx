@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hasFeature } from "@/lib/plans";
 import type { Organization } from "@/lib/types";
+import { notify } from "@/lib/notifications-inapp";
 import { ClientReportView } from "@/app/reports/_views/client";
 import { CompetitorReportView } from "@/app/reports/_views/competitor";
 import { AnalysisReportView } from "@/app/reports/_views/analysis";
@@ -21,7 +22,10 @@ export default async function SharedReport({ params }: { params: Promise<{ token
   if (share.kind === "client" && !hasFeature(org as Organization, "client_reports")) notFound();
 
   await admin.from("report_shares").update({ views: share.views + 1 }).eq("id", share.id);
-  const props = { db: admin, orgId: org.id as string, id: share.target_id as string, preparedBy: org.name as string, brand: org.name as string, shared: true };
+  if (share.views === 0) {
+    await notify(share.org_id, { kind: "share_view", title: "👀 انفتح رابط تقريرك لأول مرة", body: "عميلك شاف التقرير. وقت مناسب تتابع وياه.", dedupeKey: `share-view:${share.id}` });
+  }
+  const props = { db: admin, orgId: org.id as string, id: share.target_id as string, preparedBy: org.name as string, brand: { name: org.name as string, logoUrl: org.logo_url as string | null, color: org.brand_color as string | null }, shared: true };
   return (
     <main>
       {share.kind === "client" ? <ClientReportView {...props} /> : share.kind === "competitor" ? <CompetitorReportView {...props} /> : <AnalysisReportView {...props} />}

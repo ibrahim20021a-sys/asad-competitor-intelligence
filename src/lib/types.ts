@@ -20,6 +20,8 @@ export interface Organization {
   paid_until: string | null;
   contact_phone: string | null;
   created_at: string;
+  logo_url?: string | null;
+  brand_color?: string | null;
 }
 
 /** المستخدم الحالي: role = دوره داخل مساحة العمل الحالية. */
@@ -34,6 +36,7 @@ export interface Competitor {
   industry: string | null;
   country: string;
   instagram_url: string | null;
+  tiktok_url?: string | null;
   facebook_url: string | null;
   website_url: string | null;
   meta_page_ids: string[];

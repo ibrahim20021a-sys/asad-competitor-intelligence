@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { orgState } from "@/lib/plans";
 import { audit } from "@/lib/audit";
 import type { Organization } from "@/lib/types";
+import { notify } from "@/lib/notifications-inapp";
 
 export const REF_COOKIE = "asad_ref";
 export const FRIEND_BONUS_DAYS = 7;
@@ -70,5 +71,6 @@ export async function rewardReferrerIfDue(orgId: string, actorId: string): Promi
   }
   await admin.from("organizations").update(patch).eq("id", ref.id);
   await audit(actorId, "referral.reward", "organization", ref.id, { from_org: orgId, days: REFERRER_REWARD_DAYS }, ref.id);
+  await notify(ref.id, { kind: "referral", title: `🎁 صديقك اشترك! انضافلك ${REFERRER_REWARD_DAYS} يوم مجاناً`, href: "/subscription", dedupeKey: `referral-reward:${orgId}` });
   return true;
 }

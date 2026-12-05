@@ -52,7 +52,7 @@ export function parsePageIds(input: string | string[]): PageIdParseResult {
   return { ids: [...ids], invalid };
 }
 
-export type SocialPlatform = "instagram" | "facebook";
+export type SocialPlatform = "instagram" | "facebook" | "tiktok";
 
 /** يتحقق من أن الرابط يعود فعلاً للمنصة ويعيده بصيغة https موحّدة. */
 export function normalizeSocialUrl(raw: string, platform: SocialPlatform): string {
@@ -64,9 +64,9 @@ export function normalizeSocialUrl(raw: string, platform: SocialPlatform): strin
     throw new Error("رابط غير صالح");
   }
   const host = url.hostname.replace(/^(www|m|web)\./, "");
-  const allowed = platform === "instagram" ? ["instagram.com"] : ["facebook.com", "fb.com"];
+  const allowed = platform === "instagram" ? ["instagram.com"] : platform === "tiktok" ? ["tiktok.com"] : ["facebook.com", "fb.com"];
   if (!allowed.includes(host)) {
-    throw new Error(platform === "instagram" ? "الرابط ليس من instagram.com" : "الرابط ليس من facebook.com");
+    throw new Error(`الرابط ليس من ${allowed[0]}`);
   }
   url.protocol = "https:";
   url.hash = "";
@@ -110,4 +110,10 @@ export function parseCountries(input: string | null | undefined): string[] {
     .filter(Boolean);
   if (list.length === 0 || list.includes("ALL")) return ["ALL"];
   return list.filter((c) => /^[A-Z]{2}$/.test(c));
+}
+
+/** مكتبة إعلانات تيك توك العامة (تغطي الإعلانات المعروضة في أوروبا/بريطانيا/سويسرا). */
+export function tiktokLibraryUrl(name?: string | null): string {
+  const p = new URLSearchParams({ region: "all", adv_name: (name ?? "").trim() });
+  return `https://library.tiktok.com/ads?${p.toString()}`;
 }

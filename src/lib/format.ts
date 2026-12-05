@@ -41,6 +41,7 @@ export const PLATFORM_LABELS: Record<string, string> = {
   audience_network: "Audience Network",
   threads: "ثريدز",
   whatsapp: "واتساب",
+  tiktok: "تيك توك",
 };
 
 export function platformLabel(p: string): string {

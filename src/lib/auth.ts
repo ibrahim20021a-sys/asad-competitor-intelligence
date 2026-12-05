@@ -37,7 +37,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (membership && orgId) {
     const { data } = await supabase
       .from("organizations")
-      .select("id,name,plan,status,trial_ends_at,paid_until,contact_phone,created_at")
+      .select("id,name,plan,status,trial_ends_at,paid_until,contact_phone,created_at,logo_url,brand_color")
       .eq("id", orgId)
       .maybeSingle();
     org = (data as Organization) ?? null;

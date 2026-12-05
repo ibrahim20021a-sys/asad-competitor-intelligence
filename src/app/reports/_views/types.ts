@@ -6,6 +6,12 @@ export interface ReportViewProps {
   orgId: string;
   id: string;
   preparedBy: string;
-  brand: string;
+  brand: BrandInfo;
   shared: boolean;
+}
+
+export interface BrandInfo {
+  name: string;
+  logoUrl?: string | null;
+  color?: string | null;
 }

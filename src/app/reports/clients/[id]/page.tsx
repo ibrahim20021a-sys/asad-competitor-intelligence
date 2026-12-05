@@ -15,6 +15,6 @@ export default async function ClientReport({ params }: { params: Promise<{ id: s
   }
   const { id } = await params;
   return (
-    <ClientReportView db={await createClient()} orgId={user.org!.id} id={id} preparedBy={user.full_name ?? user.email ?? ""} brand={user.org!.name} shared={false} />
+    <ClientReportView db={await createClient()} orgId={user.org!.id} id={id} preparedBy={user.full_name ?? user.email ?? ""} brand={{ name: user.org!.name, logoUrl: user.org!.logo_url, color: user.org!.brand_color }} shared={false} />
   );
 }

@@ -4,6 +4,9 @@ import { ApiError, readJson, withPlatformAdmin } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { audit } from "@/lib/audit";
 import { rewardReferrerIfDue } from "@/lib/referrals";
+import { notify } from "@/lib/notifications-inapp";
+import { PLANS, planOf } from "@/lib/plans";
+import { fmtDate } from "@/lib/format";
 
 const bodySchema = z.object({
   plan: z.enum(["trial", "starter", "pro", "agency"]).optional(),
@@ -39,6 +42,13 @@ export const PATCH = withPlatformAdmin(async ({ user }, req: Request, ctx: { par
   const { error } = await admin.from("organizations").update(patch).eq("id", id);
   if (error) throw new Error(error.message);
   await audit(user.id, "platform.org_update", "organization", id, patch, id);
+  if (input.extendDays && patch.paid_until) {
+    const planName = PLANS[(patch.plan as keyof typeof PLANS) ?? planOf(org).id]?.name ?? "";
+    await notify(id, { kind: "plan", title: `✅ تم تفعيل باقة «${planName}»`, body: `اشتراكك فعّال لحد ${fmtDate(patch.paid_until as string)}. شكراً لثقتك!`, href: "/subscription" });
+  }
+  if (input.extendTrialDays) {
+    await notify(id, { kind: "trial", title: `⏳ انضافلك ${input.extendTrialDays} أيام على التجربة`, href: "/subscription" });
+  }
   const rewarded = await rewardReferrerIfDue(id, user.id);
   return NextResponse.json({ ok: true, referralRewarded: rewarded });
 });

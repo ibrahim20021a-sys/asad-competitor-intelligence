@@ -11,7 +11,7 @@ const optionalText = (max: number) =>
     .nullable()
     .transform((v) => (v ? v : null));
 
-const socialUrl = (platform: "instagram" | "facebook") =>
+const socialUrl = (platform: "instagram" | "facebook" | "tiktok") =>
   z
     .string()
     .trim()
@@ -55,6 +55,7 @@ export const competitorInputSchema = z.object({
     .default("IQ"),
   instagram_url: socialUrl("instagram"),
   facebook_url: socialUrl("facebook"),
+  tiktok_url: socialUrl("tiktok"),
   website_url: httpUrl,
   meta_page_ids: z
     .union([z.string(), z.array(z.string())])
@@ -134,7 +135,7 @@ export const manualAdSchema = z
     image_url: httpUrl,
     landing_url: httpUrl,
     library_url: httpUrl,
-    platforms: z.array(z.enum(["facebook", "instagram", "messenger", "audience_network", "threads", "whatsapp"])).default([]),
+    platforms: z.array(z.enum(["facebook", "instagram", "messenger", "audience_network", "threads", "whatsapp", "tiktok"])).default([]),
     start_date: isoDate,
     stop_date: isoDate,
     is_active: z.boolean().default(true),

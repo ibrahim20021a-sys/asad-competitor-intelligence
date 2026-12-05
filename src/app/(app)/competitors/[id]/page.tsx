@@ -13,7 +13,7 @@ import { LockedButton, LockedFeature } from "@/components/LockedFeature";
 import { Badge, Card, EmptyState, Notice, PageHeader, Stat } from "@/components/ui";
 import { canEdit, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { adLibraryPageUrl } from "@/lib/meta/parse";
+import { adLibraryPageUrl, tiktokLibraryUrl } from "@/lib/meta/parse";
 import { fmtDate, fmtDateTime, fmtNum, platformLabel } from "@/lib/format";
 import { KIND_LABELS, type Ad, type AnalysisKind, type Competitor, type FetchRun } from "@/lib/types";
 
@@ -87,6 +87,8 @@ export default async function CompetitorPage({
           <ul className="space-y-2 text-sm">
             {c.instagram_url ? <li><a className="inline-flex items-center gap-1 text-gold-400 hover:underline" href={c.instagram_url} target="_blank" rel="noopener noreferrer">Instagram <ExternalLink className="h-3 w-3" /></a></li> : null}
             {c.facebook_url ? <li><a className="inline-flex items-center gap-1 text-gold-400 hover:underline" href={c.facebook_url} target="_blank" rel="noopener noreferrer">Facebook <ExternalLink className="h-3 w-3" /></a></li> : null}
+            {c.tiktok_url ? <li><a className="inline-flex items-center gap-1 text-gold-400 hover:underline" href={c.tiktok_url} target="_blank" rel="noopener noreferrer">TikTok <ExternalLink className="h-3 w-3" /></a></li> : null}
+            <li><a className="inline-flex items-center gap-1 text-gold-400 hover:underline" href={tiktokLibraryUrl(c.name)} target="_blank" rel="noopener noreferrer">البحث في مكتبة إعلانات تيك توك <ExternalLink className="h-3 w-3" /></a></li>
             {c.website_url ? <li><a className="inline-flex items-center gap-1 text-gold-400 hover:underline" href={c.website_url} target="_blank" rel="noopener noreferrer nofollow">الموقع <ExternalLink className="h-3 w-3" /></a></li> : null}
             {c.meta_page_ids.map((pid) => (
               <li key={pid}>
@@ -127,6 +129,7 @@ export default async function CompetitorPage({
                 <BulkPasteForm
                   competitorId={c.id}
                   libraryUrl={c.meta_page_ids[0] ? adLibraryPageUrl(c.meta_page_ids[0], c.country) : undefined}
+                  tiktokUrl={tiktokLibraryUrl(c.name)}
                 />
                 <div className="flex flex-wrap items-start gap-2">
                   <ImageAdForm competitorId={c.id} />

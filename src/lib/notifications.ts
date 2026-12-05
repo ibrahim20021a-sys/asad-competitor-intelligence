@@ -5,6 +5,7 @@ import { canWrite, hasFeature } from "@/lib/plans";
 import { baghdadDay, reminderFor, reminderText } from "@/lib/notify-rules";
 import { computeTracking, type TrackAd } from "@/lib/tracking";
 import type { Organization } from "@/lib/types";
+import { notify } from "@/lib/notifications-inapp";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -96,7 +97,6 @@ export async function runDaily(opts: { now?: Date; forceWeekly?: boolean; onlyOr
   const admin = createAdminClient();
   const cfg = await getEmailConfig();
   const sum: RunSummary = { emailConfigured: !!cfg.apiKey, reminders: 0, weekly: 0, skipped: 0, failed: 0, errors: [] };
-  if (!cfg.apiKey) return sum;
 
   let q = admin.from("organizations").select("id,name,plan,status,trial_ends_at,paid_until,contact_phone,created_at");
   if (opts.onlyOrgId) q = q.eq("id", opts.onlyOrgId);
@@ -105,8 +105,26 @@ export async function runDaily(opts: { now?: Date; forceWeekly?: boolean; onlyOr
   const day = baghdadDay(now);
 
   for (const org of (orgs ?? []) as Organization[]) {
-    // 1) تذكير الاشتراك
+    // 0) إشعارات داخل المنصة (لا تحتاج إيميل)
     const r = reminderFor(org, now);
+    if (r) {
+      const t = reminderText(r.kind, org);
+      await notify(org.id, { kind: r.kind.startsWith("trial") ? "trial" : "billing", title: t.subject, body: t.lines[0], href: "/subscription", dedupeKey: `inapp:${r.key}` });
+    }
+    if (day.isSunday && canWrite(org, now)) {
+      const since = new Date(now.getTime() - 7 * 86_400_000).toISOString();
+      const { count } = await admin.from("ads").select("id", { count: "exact", head: true }).eq("org_id", org.id).gte("start_date", since);
+      await notify(org.id, {
+        kind: "weekly",
+        title: count ? `📊 منافسيك بدأوا ${count} إعلان جديد هذا الأسبوع` : "📊 ملخص الأسبوع: ما انضافت إعلانات جديدة",
+        body: count ? "افتح «المساعد الذكي» واسأله شنو الجديد عندهم." : "الصق إعلانات منافسيك الجديدة حتى يبقى التتبّع دقيق.",
+        href: count ? "/assistant" : "/competitors",
+        dedupeKey: `inapp:weekly:${org.id}:${day.date}`,
+      });
+    }
+    if (!cfg.apiKey) continue;
+
+    // 1) تذكير الاشتراك بالإيميل
     if (r) {
       const id = await claim(admin, org.id, r.kind, r.key);
       if (id === null) sum.skipped++;

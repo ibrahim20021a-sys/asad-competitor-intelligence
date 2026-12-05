@@ -26,6 +26,7 @@ export function CompetitorForm({
       industry: f.get("industry"),
       country: f.get("country"),
       instagram_url: f.get("instagram_url"),
+      tiktok_url: f.get("tiktok_url"),
       facebook_url: f.get("facebook_url"),
       website_url: f.get("website_url"),
       meta_page_ids: f.get("meta_page_ids"),
@@ -79,6 +80,10 @@ export function CompetitorForm({
       <div>
         <label className="label">رابط Facebook</label>
         <input name="facebook_url" dir="ltr" className="input" placeholder="https://facebook.com/brand" defaultValue={competitor?.facebook_url ?? ""} />
+      </div>
+      <div>
+        <label className="label">رابط TikTok</label>
+        <input name="tiktok_url" dir="ltr" className="input" placeholder="https://tiktok.com/@brand" defaultValue={competitor?.tiktok_url ?? ""} />
       </div>
       <div className="md:col-span-2">
         <label className="label">أرقام صفحات Meta (Page IDs) أو روابط Ad Library</label>

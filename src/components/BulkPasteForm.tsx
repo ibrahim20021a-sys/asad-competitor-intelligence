@@ -25,9 +25,10 @@ interface ParseResponse {
   dropped: { reason: string; preview: string }[];
 }
 
-export function BulkPasteForm({ competitorId, libraryUrl }: { competitorId: string; libraryUrl?: string }) {
+export function BulkPasteForm({ competitorId, libraryUrl, tiktokUrl }: { competitorId: string; libraryUrl?: string; tiktokUrl?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [source, setSource] = useState<"meta" | "tiktok">("meta");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState<"parse" | "save" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export function BulkPasteForm({ competitorId, libraryUrl }: { competitorId: stri
     setError(null);
     setDone(null);
     try {
-      const r = await apiCall<ParseResponse>(`/api/competitors/${competitorId}/ads/parse`, "POST", { text });
+      const r = await apiCall<ParseResponse>(`/api/competitors/${competitorId}/ads/parse`, "POST", { text, source });
       setResult(r);
       setSelected(new Set(r.candidates.map((c, i) => (c.duplicate && !c.status_changed ? -1 : i)).filter((i) => i >= 0)));
     } catch (e) {
@@ -101,18 +102,33 @@ export function BulkPasteForm({ competitorId, libraryUrl }: { competitorId: stri
 
   return (
     <div className="space-y-3 rounded-xl border border-gold-700/60 bg-ink-900 p-4">
-      <div className="text-sm font-semibold text-gold-400">لصق جماعي من مكتبة الإعلانات</div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-sm font-semibold text-gold-400">لصق جماعي من مكتبة الإعلانات</div>
+        <div className="inline-flex rounded-lg border border-ink-700 p-0.5 text-xs" role="tablist" aria-label="مصدر الإعلانات">
+          {(["meta", "tiktok"] as const).map((s) => (
+            <button key={s} type="button" role="tab" aria-selected={source === s} onClick={() => setSource(s)}
+              className={`rounded-md px-3 py-1 ${source === s ? "bg-gold-500 font-bold text-black" : "text-ink-300"}`}>
+              {s === "meta" ? "فيسبوك وإنستغرام" : "تيك توك"}
+            </button>
+          ))}
+        </div>
+      </div>
       <ol className="list-inside list-decimal space-y-1 text-xs leading-6 text-ink-300">
         <li>
-          افتح صفحة المنافس في مكتبة الإعلانات
-          {libraryUrl ? (
-            <> (<a href={libraryUrl} target="_blank" rel="noopener noreferrer" className="text-gold-400 underline">افتحها من هنا</a>)</>
+          {source === "meta" ? "افتح صفحة المنافس في مكتبة إعلانات Meta" : "افتح مكتبة إعلانات تيك توك وابحث باسم المنافس"}
+          {(source === "meta" ? libraryUrl : tiktokUrl) ? (
+            <> (<a href={source === "meta" ? libraryUrl : tiktokUrl} target="_blank" rel="noopener noreferrer" className="text-gold-400 underline">افتحها من هنا</a>)</>
           ) : null}
           ، وانزل للأسفل حتى تظهر كل الإعلانات.
         </li>
         <li>حدّد كل نص الصفحة: على الكمبيوتر Ctrl+A ثم Ctrl+C، وعلى الهاتف اضغط مطوّلاً ← تحديد الكل ← نسخ.</li>
         <li>الصق هنا واضغط «استخراج الإعلانات». ستراجعها قبل الحفظ.</li>
       </ol>
+      {source === "tiktok" ? (
+        <p className="rounded-lg bg-ink-850 p-2 text-[11px] leading-5 text-ink-400">
+          ملاحظة: مكتبة تيك توك العامة تعرض بالأساس الإعلانات اللي ظهرت بأوروبا وبريطانيا وسويسرا، فإعلانات بعض المنافسين المحليين ممكن ما تطلع بيها. إذا ما لكيتها، صوّر الإعلان من التطبيق وارفعه بـ«تحليل صورة إعلان».
+        </p>
+      ) : null}
       {!result ? (
         <>
           <textarea

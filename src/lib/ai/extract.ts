@@ -69,8 +69,13 @@ export function extractStartDate(chunk: string): string | null {
     const month = MONTHS[name] ?? MONTHS[name.split(/\s+/)[0]];
     if (month) return iso(+m[3], month, +m[1]);
   }
-  m = t.match(/(?:Started running on|بدأ[^\n\d]{0,25}?)\s*(\d{4})[-/](\d{1,2})[-/](\d{1,2})/u);
+  m = t.match(/(?:Started running on|First shown:?|بدأ[^\n\d]{0,25}?|أول ظهور:?)\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/iu);
   if (m) return iso(+m[1], +m[2], +m[3]);
+  // تيك توك: First shown: 11/01/2026 (شهر/يوم/سنة) أو Nov 1, 2026
+  m = t.match(/(?:First shown|أول ظهور):?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+  if (m) return iso(+m[3], +m[1], +m[2]);
+  m = t.match(/(?:First shown|أول ظهور):?\s*([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/i);
+  if (m) return iso(+m[3], MONTHS[m[1].toLowerCase()] ?? 0, +m[2]);
   return null;
 }
 
@@ -94,6 +99,7 @@ const PLATFORM_WORDS: [RegExp, string][] = [
   [/messenger|ماسنجر/i, "messenger"],
   [/audience network/i, "audience_network"],
   [/threads|ثريدز/i, "threads"],
+  [/tiktok|تيك ?توك/i, "tiktok"],
 ];
 
 const STATUS_LINE = /^(active|inactive|نشط|غير نشط|متوقف)$/i;
@@ -169,18 +175,18 @@ export const aiPastedAdsSchema = z.object({
     .catch([]),
 });
 
-export const PASTE_SYSTEM = `أنت أداة استخراج بيانات دقيقة. ستتلقى نصاً منسوخاً من صفحة «مكتبة إعلانات Meta» لمعلن واحد.
+export const PASTE_SYSTEM = `أنت أداة استخراج بيانات دقيقة. ستتلقى نصاً منسوخاً من صفحة «مكتبة إعلانات Meta» أو «مكتبة إعلانات تيك توك» لمعلن واحد.
 استخرج كل إعلان منفصل كما هو. قواعد صارمة:
 - انسخ نص الإعلان (body) والعنوان (headline) حرفياً كما وردا في النص، بدون إعادة صياغة أو ترجمة أو تلخيص.
 - لا تضف أي إعلان أو كلمة غير موجودة في النص.
-- library_id: الرقم الذي يلي «Library ID» أو «معرّف المكتبة» حرفياً، أو null.
-- start_date بصيغة YYYY-MM-DD من عبارة «Started running on» أو «بدأ العرض»، أو null.
-- is_active: false فقط إذا ذُكر Inactive أو «غير نشط».
-- platforms: من بين facebook, instagram, messenger, audience_network, threads إن ذُكرت.
+- library_id: الرقم الذي يلي «Library ID» أو «Ad ID» أو «معرّف المكتبة» حرفياً، أو null.
+- start_date بصيغة YYYY-MM-DD من «Started running on» أو «بدأ العرض» أو «First shown» (تيك توك)، أو null.
+- is_active: false فقط إذا ذُكر Inactive أو «غير نشط»، أو في تيك توك إذا كان «Last shown» تاريخاً قديماً واضحاً قبل أكثر من 7 أيام من أحدث تاريخ في النص.
+- platforms: من بين facebook, instagram, messenger, audience_network, threads, tiktok إن ذُكرت (إعلانات مكتبة تيك توك = tiktok).
 - تجاهل عناصر الواجهة (See ad details, Sponsored, أزرار مثل Learn more) واسم الصفحة.
 أعد JSON فقط: {"ads":[{"library_id":"...","body":"...","headline":null,"start_date":"2026-11-15","is_active":true,"platforms":["instagram"]}]}`;
 
-const KNOWN_PLATFORMS = new Set(["facebook", "instagram", "messenger", "audience_network", "threads", "whatsapp"]);
+const KNOWN_PLATFORMS = new Set(["facebook", "instagram", "messenger", "audience_network", "threads", "whatsapp", "tiktok"]);
 
 /**
  * يتحقق من مخرجات الذكاء الاصطناعي مقابل النص الأصلي:

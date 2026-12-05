@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { FRIEND_BONUS_DAYS } from "@/lib/referrals";
+import { notify } from "@/lib/notifications-inapp";
 import { audit } from "@/lib/audit";
 
 /** ينشئ مساحة عمل بتجربة مجانية ويجعل المستخدم مديرها. يرجع معرّف المساحة. */
@@ -32,6 +33,10 @@ export async function createTrialOrg(opts: {
   if (opts.fullName) patch.full_name = opts.fullName;
   await admin.from("profiles").update(patch).eq("id", opts.userId);
   await audit(opts.userId, "org.signup", "organization", org.id, { company: opts.company, source: opts.source, referred: !!opts.referredBy }, org.id);
+  if (opts.referredBy) {
+    await notify(opts.referredBy, { kind: "referral", title: "🎉 شخص جديد سجّل من رابط دعوتك", body: "أول ما يشترك، ينضافلك شهر مجاناً.", href: "/referrals" });
+  }
+  await notify(org.id, { kind: "info", title: "أهلاً بك في اصعد CI 👋", body: "ابدأ بإضافة أول منافس، أو جرّب ستوديو الذكاء الاصطناعي.", href: "/dashboard" });
   return org.id;
 }
 

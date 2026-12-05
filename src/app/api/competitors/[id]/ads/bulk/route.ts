@@ -10,7 +10,7 @@ const adSchema = z.object({
   link_title: z.string().trim().max(300).nullable().optional(),
   start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   is_active: z.boolean(),
-  platforms: z.array(z.enum(["facebook", "instagram", "messenger", "audience_network", "threads", "whatsapp"])).max(6),
+  platforms: z.array(z.enum(["facebook", "instagram", "messenger", "audience_network", "threads", "whatsapp", "tiktok"])).max(7),
 });
 
 const bodySchema = z.object({ ads: z.array(adSchema).min(1, "اختر إعلاناً واحداً على الأقل").max(60) });

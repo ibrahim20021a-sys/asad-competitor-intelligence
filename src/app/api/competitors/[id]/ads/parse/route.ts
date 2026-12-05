@@ -8,6 +8,7 @@ import { heuristicParse, PASTE_SYSTEM, verifyAiPasted, type ParseOutcome } from 
 export const maxDuration = 60;
 
 const bodySchema = z.object({
+  source: z.enum(["meta", "tiktok"]).default("meta"),
   text: z.string().trim().min(20, "الصق نص صفحة المكتبة كاملاً (النص قصير جداً)").max(120_000, "النص طويل جداً؛ الصق 30 إعلاناً كحد أقصى في المرة"),
 });
 
@@ -16,7 +17,7 @@ export const POST = withAuth(
   ["admin", "analyst"],
   async ({ supabase }, req: Request, ctx: { params: Promise<{ id: string }> }) => {
     const { id } = await ctx.params;
-    const { text } = bodySchema.parse(await readJson(req));
+    const { text, source } = bodySchema.parse(await readJson(req));
     const { data: comp } = await supabase.from("competitors").select("id").eq("id", id).maybeSingle();
     if (!comp) throw new ApiError(404, "المنافس غير موجود");
 
@@ -64,6 +65,9 @@ export const POST = withAuth(
       .eq("competitor_id", id)
       .not("ad_archive_id", "is", null);
     const have = new Map((existing ?? []).map((r) => [r.ad_archive_id as string, r.is_active as boolean]));
+    if (source === "tiktok") {
+      for (const c of outcome.candidates) if (!c.platforms.includes("tiktok")) c.platforms = ["tiktok", ...c.platforms.filter((p) => p !== "facebook" && p !== "instagram")];
+    }
     const candidates = outcome.candidates.map((c) => {
       const prev = c.ad_archive_id ? have.get(c.ad_archive_id) : undefined;
       const duplicate = prev !== undefined;

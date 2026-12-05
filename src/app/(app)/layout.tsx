@@ -2,12 +2,15 @@ import Link from "next/link";
 import { Sidebar } from "@/components/Sidebar";
 import { requireUser } from "@/lib/auth";
 import { daysLeft, orgState } from "@/lib/plans";
+import { NotificationBell } from "@/components/NotificationBell";
+import { listNotifications } from "@/lib/notifications-inapp";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const org = user.org!;
   const state = orgState(org);
   const left = daysLeft(org);
+  const notes = await listNotifications(org.id, user.id);
 
   let banner: React.ReactNode = null;
   if (state === "trialing" && left !== null) {
@@ -47,6 +50,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         isPlatformAdmin={user.is_platform_admin}
       />
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        <div className="no-print mb-4 flex justify-end">
+          <NotificationBell items={notes.items} unread={notes.unread} readAt={notes.readAt} />
+        </div>
         {banner}
         {children}
       </main>

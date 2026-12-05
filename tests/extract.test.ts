@@ -82,7 +82,7 @@ describe("verifyAiPasted — anti-fabrication", () => {
       EN,
       {
         ads: [
-          { library_id: "1234567890123", body: "وجبة عائلية لـ 4 أشخاص بـ 25 ألف دينار 🍗 التوصيل مجاني داخل بغداد", start_date: "2026-11-15", is_active: true, platforms: ["Instagram", "tiktok"] },
+          { library_id: "1234567890123", body: "وجبة عائلية لـ 4 أشخاص بـ 25 ألف دينار 🍗 التوصيل مجاني داخل بغداد", start_date: "2026-11-15", is_active: true, platforms: ["Instagram", "myspace"] },
           { library_id: "1111111111111", body: "افتتاح فرع المنصور", start_date: null, is_active: true, platforms: [] },
           { library_id: null, body: "عرض حصري على البيتزا الإيطالية مع مشروب غازي مجاني للطلاب", start_date: null, is_active: true, platforms: [] },
           { library_id: "9876543210987", body: "افتتاح فرع المنصور! خصم 25% لمدة أسبوع", start_date: "2099-01-01", is_active: false, platforms: [] },
