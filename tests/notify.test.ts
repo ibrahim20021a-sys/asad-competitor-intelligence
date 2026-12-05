@@ -52,3 +52,13 @@ describe("features by plan", () => {
     expect(minPlanFor("client_reports").id).toBe("agency");
   });
 });
+
+import { freeResultSchema } from "@/lib/ai/free-tool";
+describe("free tool schema", () => {
+  it("trims lists and tolerates missing fields", () => {
+    const r = freeResultSchema.parse({ summary: "x", offers: ["a", "", "b", "c", "d", "e"], sample_idea: null });
+    expect(r.offers).toEqual(["a", "b", "c", "d"]);
+    expect(r.is_ads).toBe(true);
+    expect(r.angles).toEqual([]);
+  });
+});

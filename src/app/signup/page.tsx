@@ -4,12 +4,14 @@ import { SignupForm } from "@/components/SignupForm";
 import { Logo } from "@/components/ui";
 import { GoogleButton, OrDivider } from "@/components/GoogleButton";
 import { TRIAL_DAYS } from "@/lib/plans";
+import { Track } from "@/components/Track";
 
 export const metadata: Metadata = { title: "ابدأ تجربتك المجانية" };
 
 export default function SignupPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.12),transparent_60%)] p-4">
+      <Track event="signup_view" />
       <div className="w-full max-w-md">
         <Link href="/" className="mb-8 flex justify-center"><Logo /></Link>
         <div className="card">

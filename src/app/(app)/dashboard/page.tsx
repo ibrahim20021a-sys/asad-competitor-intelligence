@@ -6,6 +6,8 @@ import { requireUser, canEdit } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDateTime, fmtNum } from "@/lib/format";
 import { KIND_LABELS, type AnalysisKind } from "@/lib/types";
+import { OnboardingChecklist } from "@/components/OnboardingChecklist";
+import { hasFeature } from "@/lib/plans";
 
 export const metadata: Metadata = { title: "لوحة التحكم" };
 
@@ -17,13 +19,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { denied, welcome } = await searchParams;
   const supabase = await createClient();
 
-  const [{ data: competitors }, { data: ads }, { count: analysesCount }, { data: runs }, { data: analyses }] =
+  const [{ data: competitors }, { data: ads }, { count: analysesCount }, { data: runs }, { data: analyses }, { data: doneKinds }] =
     await Promise.all([
       supabase.from("competitors").select("id,name,status").eq("status", "active"),
       supabase.from("ads").select("competitor_id,is_active,start_date,source").limit(10000),
       supabase.from("analyses").select("id", { count: "exact", head: true }),
       supabase.from("fetch_runs").select("id,competitor_id,status,ads_found,created_at").order("created_at", { ascending: false }).limit(6),
       supabase.from("analyses").select("id,kind,title,status,created_at").order("created_at", { ascending: false }).limit(6),
+      supabase.from("analyses").select("kind").eq("status", "completed").limit(500),
     ]);
 
   const compList = competitors ?? [];
@@ -67,8 +70,24 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       />
       {welcome ? (
         <Notice tone="success" className="mb-4">
-          أهلاً بك في اصعد CI 🎉 تجربتك المجانية بدأت. ابدأ بإضافة أول منافس من صفحة «المنافسون»، ثم الصق إعلاناته من مكتبة إعلانات Meta وشغّل التحليل.
+          أهلاً بك في اصعد CI 🎉 تجربتك المجانية بدأت — اتبع خطوات «ابدأ من هنا» بالأسفل.
         </Notice>
+      ) : null}
+      {canEdit(user.role) ? (
+        <OnboardingChecklist
+          orgId={user.org!.id}
+          steps={(() => {
+            const first = compList[0];
+            const compHref = first ? `/competitors/${first.id}` : "/competitors/new";
+            const kinds = new Set((doneKinds ?? []).map((a) => a.kind));
+            return [
+              { title: "أضف أول منافس", hint: "اسمه ورابط صفحته على فيسبوك أو إنستغرام.", href: "/competitors/new", done: compList.length > 0 },
+              { title: "الصق إعلاناته", hint: "من مكتبة إعلانات Meta: انسخ الصفحة والصقها بضغطة.", href: compHref, done: adList.length > 0 },
+              { title: "شغّل أول تحليل", hint: "تحليل المحتوى والعروض أو الجمهور المحتمل.", href: compHref, done: [...kinds].some((k) => k !== "ideas") },
+              { title: "اطلع بأفكار إعلانية", hint: "6 أفكار جاهزة بلهجتك تواجه منافسك.", href: compHref, done: kinds.has("ideas"), locked: !hasFeature(user.org!, "ideas") },
+            ];
+          })()}
+        />
       ) : null}
       {denied ? <Notice tone="error" className="mb-4">ليست لديك صلاحية للوصول إلى تلك الصفحة.</Notice> : null}
 

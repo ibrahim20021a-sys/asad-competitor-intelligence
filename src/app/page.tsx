@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { PAID_PLANS, PLANS, TRIAL_DAYS } from "@/lib/plans";
+import { FreeTool } from "@/components/FreeTool";
+import { Track } from "@/components/Track";
 
 export const metadata: Metadata = {
   title: { absolute: "اصعد CI — اعرف شنو يعلن منافسك وتفوّق عليه" },
@@ -47,6 +49,7 @@ const FAQ = [
 export default function Landing() {
   return (
     <div className="min-h-screen overflow-x-hidden">
+      <Track event="landing_view" />
       {/* شريط علوي */}
       <header className="sticky top-0 z-30 border-b border-ink-800 bg-ink-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
@@ -79,7 +82,7 @@ export default function Landing() {
             <Link href="/signup" className="btn-gold px-6 py-3 text-base">
               ابدأ تجربة {TRIAL_DAYS} يوماً مجاناً <ArrowLeft className="h-4 w-4" />
             </Link>
-            <a href="#how" className="btn-ghost px-6 py-3 text-base">شلون تشتغل؟</a>
+            <a href="#try" className="btn-ghost px-6 py-3 text-base">جرّب التحليل الآن ↓</a>
           </div>
           <p className="mt-4 text-xs text-ink-500">بدون بطاقة دفع • تلغي متى ما تريد • بيانات عامة ورسمية فقط</p>
 
@@ -95,6 +98,16 @@ export default function Landing() {
             <p className="relative mt-2 text-[11px] text-ink-500">لقطة حقيقية من المنصة ببيانات توضيحية.</p>
           </div>
         </div>
+      </section>
+
+      {/* الأداة المجانية */}
+      <section id="try" className="mx-auto max-w-4xl scroll-mt-20 px-4 pt-16">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-3 inline-flex rounded-full border border-gold-700/60 bg-gold-500/5 px-3 py-1 text-xs text-gold-300">مجاناً وبدون تسجيل</div>
+          <h2 className="text-3xl font-bold">جرّب هسه: حلّل إعلانات منافسك بـ 15 ثانية</h2>
+          <p className="mt-3 text-ink-400">الصق نصوص إعلاناته، وشوف عروضه ونقاط ضعفه وفكرة إعلانية تواجهه.</p>
+        </div>
+        <FreeTool />
       </section>
 
       {/* كيف تعمل */}
