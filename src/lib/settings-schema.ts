@@ -73,10 +73,10 @@ export const SETTING_DEFS: SettingDef[] = [
   {
     key: "image_model",
     label: "نموذج توليد الصور",
-    help: "نموذج Gemini للصور في الستوديو. يحتاج تفعيل الدفع على مشروع Google لمفتاح Gemini.",
+    help: "الافتراضي bfl/flux-3.1-image عبر Vercel AI Gateway (يُدفع من رصيد Vercel). أو اكتب نموذج Gemini مثل gemini-3.1-flash-image ليستخدم مفتاح Gemini (يحتاج دفع على Google).",
     secret: false,
     env: "IMAGE_MODEL",
-    defaultValue: "gemini-3.1-flash-image",
+    defaultValue: "bfl/flux-3.1-image",
   },
   {
     key: "resend_api_key",

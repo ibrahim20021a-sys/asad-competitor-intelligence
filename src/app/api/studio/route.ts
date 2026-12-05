@@ -5,7 +5,8 @@ import { audit } from "@/lib/audit";
 import { assertFeature, assertWithinLimit } from "@/lib/usage";
 import { getSettings } from "@/lib/settings";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { AiError, completeJson, geminiGenerateImage, resolveAiConfig } from "@/lib/ai/provider";
+import { AiError, completeJson, resolveAiConfig } from "@/lib/ai/provider";
+import { generateAdImage } from "@/lib/ai/image";
 import {
   briefSchema,
   calendarPrompt,
@@ -85,15 +86,14 @@ export const POST = withAuth(["admin", "analyst"], async ({ user, supabase }, re
       model = r.model;
       titleExtra = label;
     } else {
-      if (!s.gemini_api_key) throw new ApiError(503, "توليد الصور يحتاج مفتاح Gemini في إعدادات المنصة.");
       const p = imagePlanPrompt(brief, options);
       const r = await completeJson(ai, p.system, p.user, p.maxTokens);
       const plan = imagePlanSchema.parse(r.data);
-      const img = await geminiGenerateImage({
-        apiKey: s.gemini_api_key,
+      const img = await generateAdImage({
+        prompt: `${plan.prompt_en}\n\nAbsolutely no text, letters, words, watermarks or logos in the image.`,
+        aspect: options.aspect,
         model: s.image_model,
-        prompt: `${plan.prompt_en}\n\nAspect ratio ${options.aspect}. Absolutely no text, letters, words, watermarks or logos in the image.`,
-        aspectRatio: options.aspect,
+        geminiKey: s.gemini_api_key,
       });
       const ext = img.mimeType.includes("jpeg") ? "jpg" : img.mimeType.includes("webp") ? "webp" : "png";
       imagePath = `${org.id}/studio/${crypto.randomUUID()}.${ext}`;
@@ -123,7 +123,7 @@ export const POST = withAuth(["admin", "analyst"], async ({ user, supabase }, re
       input: { brief, options, competitorId: competitorId ?? null },
       output,
       image_path: imagePath,
-      provider: tool === "image" ? "gemini" : cfg.provider,
+      provider: tool === "image" ? (model.startsWith("gemini") ? "gemini" : "ai-gateway") : cfg.provider,
       model,
       created_by: user.id,
     })
