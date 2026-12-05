@@ -13,7 +13,17 @@ export const metadata: Metadata = { title: "ادعُ واربح" };
 export default async function ReferralsPage() {
   const user = await requireUser(["admin"]);
   const org = user.org!;
-  const code = await ensureReferralCode(org.id);
+  let code: string;
+  try {
+    code = await ensureReferralCode(org.id);
+  } catch {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="ادعُ واربح 🎁" />
+        <Card><p className="text-sm text-ink-300">ما كدرنا نجهّز رابط دعوتك هسه. حدّث الصفحة بعد ثواني.</p></Card>
+      </div>
+    );
+  }
   const { siteUrl } = await getEmailConfig();
   const link = `${siteUrl}/?ref=${code}`;
   const { data: invited } = await createAdminClient().from("organizations").select("id,referral_rewarded_at").eq("referred_by", org.id);

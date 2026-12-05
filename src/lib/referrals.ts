@@ -21,14 +21,17 @@ export async function ensureReferralCode(orgId: string): Promise<string> {
   const admin = createAdminClient();
   const { data } = await admin.from("organizations").select("referral_code").eq("id", orgId).single();
   if (data?.referral_code) return data.referral_code;
+  let lastError = "";
   for (let i = 0; i < 6; i++) {
     const code = Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
     const { error } = await admin.from("organizations").update({ referral_code: code }).eq("id", orgId).is("referral_code", null);
-    if (!error) {
-      const { data: again } = await admin.from("organizations").select("referral_code").eq("id", orgId).single();
-      if (again?.referral_code) return again.referral_code;
-    }
+    if (error) lastError = error.message;
+    // سواء نجح تحديثنا أو سبقنا طلب متزامن، نقرأ الكود الحالي
+    const { data: again } = await admin.from("organizations").select("referral_code").eq("id", orgId).single();
+    if (again?.referral_code) return again.referral_code;
+    await new Promise((r) => setTimeout(r, 150 * (i + 1)));
   }
+  console.error("ensureReferralCode failed", lastError);
   throw new Error("تعذّر إنشاء رابط الدعوة");
 }
 
