@@ -6,7 +6,7 @@ import { assertFeature, assertWithinLimit } from "@/lib/usage";
 import { getSettings } from "@/lib/settings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AiError, completeJson, resolveAiConfig } from "@/lib/ai/provider";
-import { generateAdImage } from "@/lib/ai/image";
+import { generateAdImage, imagesAvailable } from "@/lib/ai/image";
 import {
   briefSchema,
   calendarPrompt,
@@ -44,6 +44,9 @@ export const POST = withAuth(["admin", "analyst"], async ({ user, supabase }, re
   const s = await getSettings(["ai_provider", "ai_model", "gemini_api_key", "anthropic_api_key", "openai_api_key", "image_model"]);
   const cfg = resolveAiConfig(s);
   if (!cfg.apiKey) throw new ApiError(503, "الذكاء الاصطناعي غير مفعّل بعد. تواصل مع إدارة المنصة.");
+  if (tool === "image" && !(await imagesAvailable(s.image_model, s.gemini_api_key))) {
+    throw new ApiError(503, "تصميم الصور يتفعّل قريباً. جرّب باقي أدوات الستوديو.", "images_unavailable");
+  }
   const ai = { provider: cfg.provider, apiKey: cfg.apiKey, model: cfg.model, timeoutMs: 90_000 };
 
   // سياق المنافس (اختياري): آخر 8 إعلانات بنص

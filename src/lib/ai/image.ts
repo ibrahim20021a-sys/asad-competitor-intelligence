@@ -44,3 +44,24 @@ export async function generateAdImage(opts: {
     throw new AiError("تعذّر توليد الصورة: " + msg.slice(0, 200), "provider_error");
   }
 }
+
+let cache: { at: number; ok: boolean } | null = null;
+
+/** هل توليد الصور متاح الآن؟ (رصيد AI Gateway > 0، أو نموذج Gemini مع مفتاح). مخزّن 5 دقائق. */
+export async function imagesAvailable(model?: string | null, geminiKey?: string | null): Promise<boolean> {
+  const m = model?.trim() || DEFAULT_IMAGE_MODEL;
+  if (/^gemini/.test(m)) return !!geminiKey;
+  if (cache && Date.now() - cache.at < 5 * 60_000) return cache.ok;
+  let ok = false;
+  try {
+    const c = await Promise.race([
+      gateway.getCredits(),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000)),
+    ]);
+    ok = Number(c.balance) > 0.02;
+  } catch {
+    ok = false;
+  }
+  cache = { at: Date.now(), ok };
+  return ok;
+}

@@ -60,6 +60,7 @@ function nextMonths(n: number): { value: string; label: string }[] {
 export function StudioClient(props: {
   canEdit: boolean;
   canImages: boolean;
+  imagesReady: boolean;
   canClients: boolean;
   competitors: { id: string; name: string }[];
   clients: { id: string; name: string; industry: string | null; brief: string | null }[];
@@ -86,6 +87,7 @@ export function StudioClient(props: {
 
   const set = <K extends keyof BriefState>(k: K, v: BriefState[K]) => setBrief((b) => ({ ...b, [k]: v }));
   const locked = tool === "image" && !props.canImages;
+  const soon = tool === "image" && props.canImages && !props.imagesReady;
 
   function pickClient(id: string) {
     setClientId(id);
@@ -103,7 +105,7 @@ export function StudioClient(props: {
 
   async function generate(e: React.FormEvent) {
     e.preventDefault();
-    if (locked) return;
+    if (locked || soon) return;
     setLoading(true);
     setError(null);
     try {
@@ -159,6 +161,7 @@ export function StudioClient(props: {
         {TOOLS.map(({ id, icon: Icon, desc }) => {
           const active = tool === id;
           const lockedTool = id === "image" && !props.canImages;
+          const soonTool = id === "image" && props.canImages && !props.imagesReady;
           return (
             <button
               key={id}
@@ -167,6 +170,7 @@ export function StudioClient(props: {
               className={`relative rounded-2xl border p-4 text-right transition ${active ? "border-gold-500 bg-gold-500/10" : "border-ink-700 bg-ink-850 hover:border-ink-500"}`}
             >
               {lockedTool ? <Lock className="absolute left-3 top-3 h-3.5 w-3.5 text-gold-400" /> : null}
+              {soonTool ? <span className="absolute left-3 top-3 rounded-full bg-ink-700 px-2 py-0.5 text-[10px] text-ink-300">قريباً</span> : null}
               <Icon className={`h-6 w-6 ${active ? "text-gold-400" : "text-ink-400"}`} />
               <div className="mt-3 font-bold">{TOOL_LABELS[id]}</div>
               <div className="mt-1 text-xs leading-5 text-ink-400">{desc}</div>
@@ -311,6 +315,10 @@ export function StudioClient(props: {
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-gold-700/60 bg-gold-500/5 p-4 text-sm">
             <span>تصميم الصور متوفر من باقة «المحترفة».</span>
             <Link href="/subscription" className="btn-gold">رقّي باقتك</Link>
+          </div>
+        ) : soon ? (
+          <div className="rounded-xl border border-dashed border-ink-600 p-4 text-center text-sm text-ink-300">
+            تصميم الصور يتفعّل قريباً. جرّب هسه كاتب الإعلانات أو سيناريو الفيديو أو تقويم المحتوى.
           </div>
         ) : props.canEdit ? (
           <button className="btn-gold w-full py-3 text-base" disabled={loading}>

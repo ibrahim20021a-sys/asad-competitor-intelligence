@@ -5,6 +5,8 @@ import { canEdit, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getUsage } from "@/lib/usage";
 import { hasFeature, planOf } from "@/lib/plans";
+import { imagesAvailable } from "@/lib/ai/image";
+import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "ستوديو الذكاء الاصطناعي" };
 
@@ -19,6 +21,8 @@ export default async function StudioPage() {
     canClients ? supabase.from("clients").select("id,name,industry,brief").eq("status", "active").order("name") : Promise.resolve({ data: [] }),
     getUsage(org.id),
   ]);
+  const st = await getSettings(["image_model", "gemini_api_key"]);
+  const imagesReady = await imagesAvailable(st.image_model, st.gemini_api_key);
 
   return (
     <div>
@@ -29,6 +33,7 @@ export default async function StudioPage() {
       <StudioClient
         canEdit={canEdit(user.role)}
         canImages={hasFeature(org, "images")}
+        imagesReady={imagesReady}
         canClients={canClients}
         competitors={comps ?? []}
         clients={clients ?? []}
