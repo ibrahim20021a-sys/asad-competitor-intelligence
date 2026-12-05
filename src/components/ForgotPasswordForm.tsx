@@ -29,6 +29,10 @@ export function ForgotPasswordForm() {
     return (
       <div className="rounded-lg bg-emerald-950/50 p-4 text-sm leading-7 text-emerald-200">
         إذا كان البريد <span dir="ltr" className="font-mono">{email}</span> مسجّلاً عندنا، وصلك رابط لتغيير كلمة المرور. افتح بريدك (وتأكد من مجلد الرسائل غير المرغوبة).
+        <div className="mt-2">ما وصلك شي خلال 10 دقائق؟{" "}
+          <a className="font-semibold underline" target="_blank" rel="noopener noreferrer"
+            href={`https://wa.me/9647711094000?text=${encodeURIComponent("نسيت كلمة مرور حسابي في اصعد CI: " + email)}`}>راسلنا على واتساب</a> ونرجّع حسابك.
+        </div>
       </div>
     );
   }
