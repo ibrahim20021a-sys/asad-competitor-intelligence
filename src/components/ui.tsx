@@ -15,6 +15,7 @@ export function PageHeader({
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 className="text-2xl font-bold text-ink-100">{title}</h1>
+        <div className="mt-2 h-0.5 w-12 rounded-full bg-linear-to-l from-gold-300 to-gold-600 shadow-[0_0_12px_rgba(212,175,55,.6)]" />
         {subtitle ? <p className="mt-1 text-sm text-ink-300">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -48,9 +49,10 @@ export function Card({
 
 export function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
-    <div className="card">
+    <div className="card group relative overflow-hidden hover:-translate-y-0.5">
+      <div className="pointer-events-none absolute -left-10 -top-10 h-24 w-24 rounded-full bg-gold-500/10 blur-2xl transition duration-500 group-hover:bg-gold-500/20" />
       <div className="text-xs text-ink-300">{label}</div>
-      <div className="mt-2 text-2xl font-bold text-gold-400">{value}</div>
+      <div className="mt-2 text-2xl font-bold text-gold-400 transition group-hover:drop-shadow-[0_0_10px_rgba(212,175,55,.5)]">{value}</div>
       {hint ? <div className="mt-1 text-xs text-ink-400">{hint}</div> : null}
     </div>
   );
@@ -174,7 +176,10 @@ export function Pagination({
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="grid h-9 w-9 place-items-center rounded-xl bg-gold-500 text-lg font-black text-black">ص</div>
+      <div className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-xl bg-gold-500 text-lg font-black text-black shadow-[0_0_18px_-4px_rgba(212,175,55,.7)]">
+        ص
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/60 to-transparent [animation:logo-shine_4.5s_ease-in-out_infinite]" />
+      </div>
       {!compact ? (
         <div className="leading-tight">
           <div className="text-sm font-bold">

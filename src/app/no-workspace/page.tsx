@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/ui";
+import { AuroraBackground } from "@/components/fx/AuroraBackground";
 import { CreateWorkspaceForm } from "@/components/CreateWorkspaceForm";
 import { getCurrentUser } from "@/lib/auth";
 import { hasCreatedOrg } from "@/lib/orgs";
@@ -15,8 +16,9 @@ export default async function NoWorkspace() {
   const canCreate = !(await hasCreatedOrg(user.id));
 
   return (
-    <div className="grid min-h-screen place-items-center p-4">
-      <div className="card w-full max-w-md text-center">
+    <div className="relative isolate grid min-h-screen place-items-center overflow-hidden p-4">
+      <AuroraBackground />
+      <div className="card glow-border animate-enter w-full max-w-md bg-ink-850/80 text-center backdrop-blur-xl">
         <div className="mb-6 flex justify-center"><Logo /></div>
         {canCreate ? (
           <>

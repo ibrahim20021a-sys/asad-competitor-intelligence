@@ -57,7 +57,7 @@ export function OnboardingChecklist({ orgId, steps }: { orgId: string; steps: On
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-ink-800">
         <div className="h-full rounded-full bg-gold-500 transition-all" style={{ width: `${pct}%` }} />
       </div>
-      <ol className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <ol className="stagger mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {steps.map((s, i) => {
           const isNext = s === next;
           return (
@@ -65,7 +65,7 @@ export function OnboardingChecklist({ orgId, steps }: { orgId: string; steps: On
               <Link
                 href={s.locked ? "/subscription" : s.href}
                 className={`flex h-full gap-3 rounded-xl border p-3 transition ${
-                  s.done ? "border-emerald-900/60 bg-emerald-950/20" : isNext ? "border-gold-500 bg-gold-500/5 hover:bg-gold-500/10" : "border-ink-700 hover:border-ink-500"
+                  s.done ? "border-emerald-900/60 bg-emerald-950/20" : isNext ? "glow-border border-gold-500 bg-gold-500/5 hover:bg-gold-500/10" : "border-ink-700 hover:border-ink-500"
                 }`}
               >
                 <span

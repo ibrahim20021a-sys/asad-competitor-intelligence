@@ -5,6 +5,8 @@ import { FreeTool } from "@/components/FreeTool";
 import { Track } from "@/components/Track";
 import { RefCapture } from "@/components/RefCapture";
 import { InstallApp } from "@/components/InstallApp";
+import { AuroraBackground } from "@/components/fx/AuroraBackground";
+import { Reveal } from "@/components/fx/Reveal";
 
 const FEATURES = [
   { icon: ClipboardPaste, title: "All competitor ads in one paste", text: "Copy a competitor's page from the Meta Ad Library and paste it. Every ad is extracted with its dates and status, without duplicates." },
@@ -64,7 +66,7 @@ export default function EnglishLanding() {
       <header className="sticky top-0 z-30 border-b border-ink-800 bg-ink-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link href="/en"><Logo /></Link>
-          <nav className="flex items-center gap-2">
+          <nav className="flex items-center gap-1.5 whitespace-nowrap sm:gap-2">
             <a href="#pricing" className="hidden px-3 text-sm text-ink-300 hover:text-gold-400 sm:inline">Pricing</a>
             <Link href="/" className="px-3 text-sm text-ink-300 hover:text-gold-400" lang="ar">العربية</Link>
             <Link href="/en/login" className="btn-ghost px-3 py-1.5">Sign in</Link>
@@ -73,11 +75,11 @@ export default function EnglishLanding() {
         </div>
       </header>
 
-      <section className="relative">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[600px] bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.16),transparent_65%)]" />
+      <section className="relative isolate overflow-hidden">
+        <AuroraBackground fixed={false} intensity={1.2} />
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-16 text-center sm:pt-24">
           <div className="mx-auto mb-5 inline-flex rounded-full border border-gold-700/60 bg-gold-500/5 px-3 py-1 text-xs text-gold-300">Competitor ad intelligence for MENA</div>
-          <h1 className="mx-auto max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
+          <h1 className="animate-enter mx-auto max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
             See what your competitors advertise… <br /><span className="gold-text">and beat them</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-ink-300">
@@ -88,7 +90,7 @@ export default function EnglishLanding() {
             <a href="#try" className="btn-ghost px-6 py-3 text-base">Try the analysis now ↓</a>
           </div>
           <p className="mt-4 text-xs text-ink-500">No credit card • Cancel anytime • Public, official data only</p>
-          <div className="relative mx-auto mt-14 max-w-5xl">
+          <div className="animate-float relative mx-auto mt-14 max-w-5xl">
             <div className="absolute -inset-4 rounded-[2rem] bg-gold-500/10 blur-2xl" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/landing-ideas.jpg" alt="Asad CI ad ideas screen — demo data" className="relative w-full rounded-2xl border border-ink-700 shadow-2xl shadow-black/60" />
@@ -107,21 +109,21 @@ export default function EnglishLanding() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-20">
-        <h2 className="text-center text-3xl font-bold">Everything you need to get ahead</h2>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal><h2 className="text-center text-3xl font-bold">Everything you need to get ahead</h2></Reveal>
+        <Reveal className="mt-12"><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card transition hover:border-gold-700">
-              <Icon className="h-6 w-6 text-gold-400" />
+            <div key={title} className="card group hover:-translate-y-1">
+              <Icon className="h-6 w-6 text-gold-400 transition duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_10px_rgba(212,175,55,.7)]" />
               <h3 className="mt-4 font-bold">{title}</h3>
               <p className="mt-2 text-sm leading-7 text-ink-300">{text}</p>
             </div>
           ))}
-        </div>
+        </div></Reveal>
       </section>
 
       <section id="pricing" className="border-y border-ink-800 bg-ink-900/50">
         <div className="mx-auto max-w-6xl px-4 py-20">
-          <h2 className="text-center text-3xl font-bold">Simple monthly pricing</h2>
+          <Reveal><h2 className="text-center text-3xl font-bold">Simple monthly pricing</h2></Reveal>
           <p className="mt-3 text-center text-sm text-ink-400">Start with a {TRIAL_DAYS}-day free trial with every feature, then pick a plan.</p>
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
             {PAID_PLANS.map((id) => {
@@ -129,7 +131,7 @@ export default function EnglishLanding() {
               const en = PLAN_EN[id];
               const featured = id === "pro";
               return (
-                <div key={id} className={`relative flex flex-col rounded-2xl border p-6 ${featured ? "border-gold-500 bg-gold-500/5" : "border-ink-700 bg-ink-850"}`}>
+                <div key={id} className={`relative flex flex-col rounded-2xl border p-6 ${featured ? "glow-border border-gold-500 bg-gold-500/5" : "border-ink-700 bg-ink-850 transition hover:-translate-y-1 hover:border-gold-700"}`}>
                   {featured ? <span className="absolute -top-3 left-6 rounded-full bg-gold-500 px-3 py-0.5 text-xs font-bold text-black">Most popular</span> : null}
                   <div className="text-sm text-ink-400">{en.tagline}</div>
                   <h3 className="mt-1 text-xl font-bold">{en.name}</h3>
@@ -158,7 +160,7 @@ export default function EnglishLanding() {
       </section>
 
       <section className="mx-auto max-w-3xl px-4 pb-20">
-        <h2 className="text-center text-3xl font-bold">FAQ</h2>
+        <Reveal><h2 className="text-center text-3xl font-bold">FAQ</h2></Reveal>
         <div className="mt-10 space-y-3">
           {FAQ.map((f) => (
             <details key={f.q} className="group rounded-xl border border-ink-700 bg-ink-850 p-5">

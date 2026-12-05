@@ -72,10 +72,10 @@ export function Sidebar({
             href={href}
             onClick={() => setOpen(false)}
             className={clsx(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition",
+              "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200",
               active
-                ? "bg-gold-500/10 font-semibold text-gold-400 ring-1 ring-gold-700"
-                : "text-ink-300 hover:bg-ink-800 hover:text-ink-100",
+                ? "bg-gold-500/10 font-semibold text-gold-400 shadow-[0_0_24px_-10px_rgba(212,175,55,.7)] ring-1 ring-gold-700 before:absolute before:inset-y-2 before:right-0 before:w-1 before:rounded-full before:bg-gold-500 before:shadow-[0_0_10px_rgba(212,175,55,.9)]"
+                : "text-ink-300 hover:-translate-x-0.5 hover:bg-ink-800 hover:text-ink-100",
             )}
           >
             <Icon className="h-4 w-4" />
@@ -112,9 +112,9 @@ export function Sidebar({
       </header>
       {open ? (
         <div className="no-print fixed inset-0 z-40 lg:hidden" onClick={() => setOpen(false)}>
-          <div className="absolute inset-0 bg-black/70" />
+          <div className="animate-fade absolute inset-0 bg-black/70 backdrop-blur-sm" />
           <aside
-            className="absolute inset-y-0 right-0 flex w-72 flex-col border-l border-ink-700 bg-ink-900 p-4"
+            className="absolute inset-y-0 right-0 flex w-72 flex-col overflow-y-auto border-l border-ink-700 bg-ink-900 p-4 [animation:drawer-in_.3s_cubic-bezier(.22,1,.36,1)_both]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-6">
@@ -125,7 +125,7 @@ export function Sidebar({
           </aside>
         </div>
       ) : null}
-      <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-l border-ink-700 bg-ink-900 p-4 lg:flex">
+      <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-l border-ink-700 bg-ink-900/85 p-4 backdrop-blur-xl lg:flex">
         <div className="mb-8">
           <Logo />
         </div>

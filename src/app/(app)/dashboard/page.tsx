@@ -91,7 +91,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       ) : null}
       {denied ? <Notice tone="error" className="mb-4">ليست لديك صلاحية للوصول إلى تلك الصفحة.</Notice> : null}
 
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="stagger mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="المنافسون النشطون" value={fmtNum(compList.length)} />
         <Stat label="الإعلانات المحفوظة" value={fmtNum(adList.length)} hint={`${fmtNum(manual)} منها يدوي`} />
         <Stat label="الإعلانات النشطة" value={fmtNum(active.length)} />

@@ -157,7 +157,7 @@ export function StudioClient(props: {
   return (
     <div className="space-y-6">
       {/* اختيار الأداة */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         {TOOLS.map(({ id, icon: Icon, desc }) => {
           const active = tool === id;
           const lockedTool = id === "image" && !props.canImages;
@@ -167,7 +167,7 @@ export function StudioClient(props: {
               key={id}
               type="button"
               onClick={() => setTool(id)}
-              className={`relative rounded-2xl border p-4 text-right transition ${active ? "border-gold-500 bg-gold-500/10" : "border-ink-700 bg-ink-850 hover:border-ink-500"}`}
+              className={`relative rounded-2xl border p-4 text-right transition-all duration-300 hover:-translate-y-1 ${active ? "glow-border border-gold-500 bg-gold-500/10 shadow-[0_10px_30px_-15px_rgba(212,175,55,.7)]" : "border-ink-700 bg-ink-850 hover:border-gold-700"}`}
             >
               {lockedTool ? <Lock className="absolute left-3 top-3 h-3.5 w-3.5 text-gold-400" /> : null}
               {soonTool ? <span className="absolute left-3 top-3 rounded-full bg-ink-700 px-2 py-0.5 text-[10px] text-ink-300">قريباً</span> : null}

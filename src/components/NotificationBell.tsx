@@ -53,11 +53,11 @@ export function NotificationBell({ items, unread: initialUnread, readAt }: { ite
       <button type="button" onClick={toggle} aria-label={`الإشعارات${unread ? ` (${unread} جديدة)` : ""}`} className="relative rounded-lg border border-ink-700 p-2 text-ink-300 hover:border-gold-600 hover:text-gold-400">
         <Bell className="h-4 w-4" />
         {unread > 0 ? (
-          <span className="absolute -left-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unread > 9 ? "9+" : unread}</span>
+          <span className="animate-pulse-ring absolute -left-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{unread > 9 ? "9+" : unread}</span>
         ) : null}
       </button>
       {open ? (
-        <div className="absolute left-0 top-11 z-50 w-80 max-w-[90vw] overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl">
+        <div className="animate-enter absolute left-0 top-11 z-50 w-80 max-w-[90vw] overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl">
           <div className="border-b border-ink-800 px-4 py-3 text-sm font-bold">الإشعارات</div>
           {items.length ? (
             <ul className="max-h-96 divide-y divide-ink-800 overflow-y-auto">

@@ -3,6 +3,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { requireUser } from "@/lib/auth";
 import { daysLeft, orgState } from "@/lib/plans";
 import { NotificationBell } from "@/components/NotificationBell";
+import { AuroraBackground } from "@/components/fx/AuroraBackground";
 import { listNotifications } from "@/lib/notifications-inapp";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -42,7 +43,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="relative isolate min-h-screen lg:flex">
+      <AuroraBackground intensity={0.45} particles={false} grid={false} />
       <Sidebar
         name={user.full_name ?? user.email ?? ""}
         role={user.role}

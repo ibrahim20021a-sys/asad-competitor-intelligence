@@ -18,6 +18,8 @@ import { FreeTool } from "@/components/FreeTool";
 import { Track } from "@/components/Track";
 import { RefCapture } from "@/components/RefCapture";
 import { InstallApp } from "@/components/InstallApp";
+import { AuroraBackground } from "@/components/fx/AuroraBackground";
+import { Reveal } from "@/components/fx/Reveal";
 
 export const metadata: Metadata = {
   title: { absolute: "اصعد CI — اعرف شنو يعلن منافسك وتفوّق عليه" },
@@ -59,24 +61,24 @@ export default function Landing() {
       <header className="sticky top-0 z-30 border-b border-ink-800 bg-ink-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Logo />
-          <nav className="flex items-center gap-2">
+          <nav className="flex items-center gap-1.5 whitespace-nowrap sm:gap-2">
             <a href="#pricing" className="hidden px-3 text-sm text-ink-300 hover:text-gold-400 sm:inline">الأسعار</a>
             <a href="#faq" className="hidden px-3 text-sm text-ink-300 hover:text-gold-400 sm:inline">أسئلة شائعة</a>
-            <Link href="/en" className="px-3 text-sm text-ink-300 hover:text-gold-400" lang="en">English</Link>
-            <Link href="/login" className="btn-ghost px-3 py-1.5">دخول</Link>
-            <Link href="/signup" className="btn-gold px-3 py-1.5">جرّب مجاناً</Link>
+            <Link href="/en" className="px-2 text-xs text-ink-300 hover:text-gold-400 sm:px-3 sm:text-sm" lang="en">English</Link>
+            <Link href="/login" className="btn-ghost px-3 py-1.5 text-xs sm:text-sm">دخول</Link>
+            <Link href="/signup" className="btn-gold px-3 py-1.5 text-xs sm:text-sm">جرّب مجاناً</Link>
           </nav>
         </div>
       </header>
 
       {/* البطل */}
-      <section className="relative">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[600px] bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.16),transparent_65%)]" />
+      <section className="relative isolate overflow-hidden">
+        <AuroraBackground fixed={false} intensity={1.2} />
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-16 text-center sm:pt-24">
           <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-gold-700/60 bg-gold-500/5 px-3 py-1 text-xs text-gold-300">
             أول منصة عربية لتحليل إعلانات المنافسين
           </div>
-          <h1 className="mx-auto max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
+          <h1 className="animate-enter mx-auto max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
             اعرف شنو يعلن منافسك…
             <br />
             <span className="gold-text">وتفوّق عليه</span>
@@ -92,7 +94,7 @@ export default function Landing() {
           </div>
           <p className="mt-4 text-xs text-ink-500">بدون بطاقة دفع • تلغي متى ما تريد • بيانات عامة ورسمية فقط</p>
 
-          <div className="relative mx-auto mt-14 max-w-5xl">
+          <div className="animate-float relative mx-auto mt-14 max-w-5xl">
             <div className="absolute -inset-4 rounded-[2rem] bg-gold-500/10 blur-2xl" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -118,7 +120,7 @@ export default function Landing() {
 
       {/* كيف تعمل */}
       <section id="how" className="mx-auto max-w-6xl px-4 py-20">
-        <h2 className="text-center text-3xl font-bold">3 خطوات وتعرف كل شي</h2>
+        <Reveal><h2 className="text-center text-3xl font-bold">3 خطوات وتعرف كل شي</h2></Reveal>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {[
             ["1", "أضف منافسيك", "اسم المنافس ورابط صفحته. والصق إعلاناته من مكتبة إعلانات Meta بضغطة."],
@@ -137,26 +139,26 @@ export default function Landing() {
       {/* الميزات */}
       <section className="border-y border-ink-800 bg-ink-900/50">
         <div className="mx-auto max-w-6xl px-4 py-20">
-          <h2 className="text-center text-3xl font-bold">كل اللي تحتاجه حتى تسبق منافسك</h2>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Reveal><h2 className="text-center text-3xl font-bold">كل اللي تحتاجه حتى تسبق منافسك</h2></Reveal>
+          <Reveal className="mt-12"><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="card transition hover:border-gold-700">
-                <Icon className="h-6 w-6 text-gold-400" />
+              <div key={title} className="card group hover:-translate-y-1">
+                <Icon className="h-6 w-6 text-gold-400 transition duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_10px_rgba(212,175,55,.7)]" />
                 <h3 className="mt-4 font-bold">{title}</h3>
                 <p className="mt-2 text-sm leading-7 text-ink-300">{text}</p>
               </div>
             ))}
-          </div>
-          <div className="mx-auto mt-10 max-w-3xl">
+          </div></Reveal>
+          <Reveal className="mx-auto mt-10 max-w-3xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/landing-tracking.jpg" alt="رسم تتبّع تغيّرات إعلانات المنافس — بيانات توضيحية" className="w-full rounded-2xl border border-ink-700" loading="lazy" />
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* لمن */}
       <section className="mx-auto max-w-6xl px-4 py-20">
-        <h2 className="text-center text-3xl font-bold">لمن هاي المنصة؟</h2>
+        <Reveal><h2 className="text-center text-3xl font-bold">لمن هاي المنصة؟</h2></Reveal>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {AUDIENCES.map((a) => (
             <div key={a.title} className="rounded-2xl border border-ink-700 p-6">
@@ -170,14 +172,14 @@ export default function Landing() {
       {/* الأسعار */}
       <section id="pricing" className="border-t border-ink-800 bg-ink-900/50">
         <div className="mx-auto max-w-6xl px-4 py-20">
-          <h2 className="text-center text-3xl font-bold">أسعار تناسب السوق المحلي</h2>
+          <Reveal><h2 className="text-center text-3xl font-bold">أسعار تناسب السوق المحلي</h2></Reveal>
           <p className="mt-3 text-center text-sm text-ink-400">ابدأ بتجربة {TRIAL_DAYS} يوماً مجاناً، وبعدها اختر باقتك. الدفع بالدينار بسعر اليوم.</p>
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
             {PAID_PLANS.map((id) => {
               const p = PLANS[id];
               const featured = id === "pro";
               return (
-                <div key={id} className={`relative flex flex-col rounded-2xl border p-6 ${featured ? "border-gold-500 bg-gold-500/5 shadow-lg shadow-gold-500/10" : "border-ink-700 bg-ink-850"}`}>
+                <div key={id} className={`relative flex flex-col rounded-2xl border p-6 ${featured ? "glow-border border-gold-500 bg-gold-500/5 shadow-lg shadow-gold-500/10" : "border-ink-700 bg-ink-850 transition hover:-translate-y-1 hover:border-gold-700"}`}>
                   {featured ? <span className="absolute -top-3 right-6 rounded-full bg-gold-500 px-3 py-0.5 text-xs font-bold text-black">الأكثر اختياراً</span> : null}
                   <div className="text-sm text-ink-400">{p.tagline}</div>
                   <h3 className="mt-1 text-xl font-bold">{p.name}</h3>
@@ -214,7 +216,7 @@ export default function Landing() {
 
       {/* الأسئلة */}
       <section id="faq" className="mx-auto max-w-3xl px-4 pb-20">
-        <h2 className="text-center text-3xl font-bold">أسئلة شائعة</h2>
+        <Reveal><h2 className="text-center text-3xl font-bold">أسئلة شائعة</h2></Reveal>
         <div className="mt-10 space-y-3">
           {FAQ.map((f) => (
             <details key={f.q} className="group rounded-xl border border-ink-700 bg-ink-850 p-5">
