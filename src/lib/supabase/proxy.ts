@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/privacy", "/terms", "/manifest.webmanifest", "/en", "/r", "/auth/callback", "/api/signup", "/api/track", "/api/free-analysis", "/api/health", "/api/cron", "/setup"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/privacy", "/terms", "/manifest.webmanifest", "/en", "/r", "/magic", "/auth/callback", "/api/signup", "/api/track", "/api/free-analysis", "/api/health", "/api/cron", "/setup"];
 
 /** تحديث جلسة Supabase في كل طلب وإعادة توجيه غير المسجلين إلى صفحة الدخول. */
 export async function updateSession(request: NextRequest) {

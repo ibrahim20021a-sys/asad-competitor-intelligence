@@ -22,6 +22,7 @@ import { AuroraBackground } from "@/components/fx/AuroraBackground";
 import { Reveal } from "@/components/fx/Reveal";
 import { Radar } from "@/components/fx/Radar";
 import { Tilt } from "@/components/fx/Tilt";
+import { MagicShow } from "@/components/magic/MagicShow";
 
 export const metadata: Metadata = {
   title: { absolute: "اصعد CI — اعرف شنو يعلن منافسك وتفوّق عليه" },
@@ -66,6 +67,7 @@ export default function Landing() {
           <nav className="flex items-center gap-1.5 whitespace-nowrap sm:gap-2">
             <a href="#pricing" className="hidden px-3 text-sm text-ink-300 hover:text-gold-400 sm:inline">الأسعار</a>
             <a href="#faq" className="hidden px-3 text-sm text-ink-300 hover:text-gold-400 sm:inline">أسئلة شائعة</a>
+            <a href="#magic" className="hidden px-3 text-sm text-ink-300 hover:text-gold-400 md:inline">🎩 سحر</a>
             <Link href="/en" className="px-2 text-xs text-ink-300 hover:text-gold-400 sm:px-3 sm:text-sm" lang="en">English</Link>
             <Link href="/login" className="btn-ghost px-3 py-1.5 text-xs sm:text-sm">دخول</Link>
             <Link href="/signup" className="btn-gold px-3 py-1.5 text-xs sm:text-sm">جرّب مجاناً</Link>
@@ -203,6 +205,16 @@ export default function Landing() {
             })}
           </div>
         </div>
+      </section>
+
+      {/* لعبة السحر */}
+      <section id="magic" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-20">
+        <Reveal className="mb-10 text-center">
+          <div className="mx-auto mb-3 inline-flex rounded-full border border-gold-700/60 bg-gold-500/5 px-3 py-1 text-xs text-gold-300">استراحة ممتعة 🎩</div>
+          <h2 className="text-3xl font-bold">تحب <span className="gold-text">السحر</span>؟ جرّب هاي</h2>
+          <p className="mt-3 text-ink-400">اختار كارت بذهنك… وخلي الساحر يخليه يختفي.</p>
+        </Reveal>
+        <Reveal><MagicShow /></Reveal>
       </section>
 
       {/* الشفافية */}

@@ -89,6 +89,9 @@ export function Sidebar({
   const footer = (
     <div className="mt-4 border-t border-ink-700 pt-4">
       <div className="mb-3"><InstallApp variant="sidebar" /></div>
+      <a href="/magic" target="_blank" rel="noopener" className="mb-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-300 transition hover:bg-ink-800 hover:text-gold-400">
+        <span className="text-base">🎩</span> استراحة: ألعاب السحر
+      </a>
       <div className="mb-3 text-sm">
         {orgName ? <div className="mb-1 truncate text-xs text-ink-400">{orgName}</div> : null}
         <div className="font-medium text-ink-100">{name}</div>
