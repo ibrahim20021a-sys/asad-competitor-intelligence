@@ -6,6 +6,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { daysLeft, orgState, PLANS, planOf, startOfMonthIso, STATE_LABELS, type PlanId } from "@/lib/plans";
 import type { Organization } from "@/lib/types";
+import { NotificationsPanel } from "@/components/NotificationsPanel";
+import { getEmailConfig } from "@/lib/email";
 
 export const metadata: Metadata = { title: "إدارة المنصة" };
 
@@ -28,6 +30,8 @@ export default async function PlatformPage() {
   const states = list.map((o) => orgState(o));
   const mrr = list.reduce((s, o, i) => s + (states[i] === "active_paid" ? planOf(o).priceUsd : 0), 0);
 
+  const emailCfg = await getEmailConfig();
+
   return (
     <>
       <PageHeader title="إدارة المنصة" subtitle="كل مساحات العمل المسجّلة واشتراكاتها — تظهر لك فقط كمالك للمنصة" />
@@ -37,6 +41,7 @@ export default async function PlatformPage() {
         <Stat label="في التجربة" value={fmtNum(states.filter((s) => s === "trialing").length)} />
         <Stat label="الإيراد الشهري المتكرر" value={`${fmtNum(mrr)} $`} hint="من الاشتراكات الفعّالة حسب أسعار الباقات" />
       </div>
+      <div className="mb-6"><NotificationsPanel configured={!!emailCfg.apiKey} /></div>
       <Card title="مساحات العمل">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[960px] text-sm">

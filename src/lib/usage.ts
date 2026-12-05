@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ApiError } from "@/lib/api";
-import { planOf, startOfMonthIso } from "@/lib/plans";
+import { FEATURE_LABELS, hasFeature, minPlanFor, planOf, startOfMonthIso, type Feature } from "@/lib/plans";
 import type { Organization } from "@/lib/types";
 
 export interface Usage {
@@ -46,6 +46,16 @@ export async function assertWithinLimit(org: Organization, limit: Limit, adding 
         ? [usage.aiAnalysesThisMonth, plan.aiAnalysesPerMonth]
         : [usage.members, plan.members];
   if (used + adding > max) throw new ApiError(402, MESSAGES[limit](max, plan.name), "plan_limit");
+}
+
+export function assertFeature(org: Organization, feature: Feature): void {
+  if (!hasFeature(org, feature)) {
+    throw new ApiError(
+      402,
+      `خدمة «${FEATURE_LABELS[feature]}» غير متوفرة في باقتك. متوفرة من باقة «${minPlanFor(feature).name}» — رقِّ باقتك من صفحة «الاشتراك».`,
+      "feature_locked",
+    );
+  }
 }
 
 export type { SupabaseClient };

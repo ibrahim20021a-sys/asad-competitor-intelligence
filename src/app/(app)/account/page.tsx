@@ -3,11 +3,14 @@ import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 import { Card, PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { ROLE_LABELS } from "@/lib/types";
+import { EmailPrefs } from "@/components/EmailPrefs";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "حسابي" };
 
 export default async function AccountPage() {
   const user = await requireUser();
+  const { data: prefs } = await createAdminClient().from("profiles").select("email_reports").eq("id", user.id).maybeSingle();
   return (
     <>
       <PageHeader title="حسابي" subtitle="بيانات حسابك وتغيير كلمة المرور" />
@@ -20,6 +23,7 @@ export default async function AccountPage() {
           </dl>
         </Card>
         <ChangePasswordForm />
+        <EmailPrefs initial={prefs?.email_reports ?? true} />
       </div>
     </>
   );

@@ -3,6 +3,8 @@ import { AnalysisRenderer } from "@/components/AnalysisRenderer";
 import { Card, List, Notice, Stat } from "@/components/ui";
 import { ReportShell } from "@/app/reports/ReportShell";
 import { requireUser } from "@/lib/auth";
+import { hasFeature } from "@/lib/plans";
+import { LockedFeature } from "@/components/LockedFeature";
 import { createClient } from "@/lib/supabase/server";
 import { budgetFor } from "@/lib/services/analyze";
 import { getSetting } from "@/lib/settings";
@@ -13,6 +15,13 @@ import type { Ad, Analysis, Client, Competitor } from "@/lib/types";
 
 export default async function ClientReport({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
+  if (!hasFeature(user.org!, "client_reports")) {
+    return (
+      <div className="mx-auto max-w-xl p-8">
+        <LockedFeature feature="client_reports" text="تقرير جاهز للعميل بغلاف وهوية وملخص تنفيذي. متوفر في باقة" />
+      </div>
+    );
+  }
   const { id } = await params;
   const supabase = await createClient();
   const { data } = await supabase.from("clients").select("*").eq("id", id).maybeSingle();

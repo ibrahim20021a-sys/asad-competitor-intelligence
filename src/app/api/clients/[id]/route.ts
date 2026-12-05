@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { ApiError, readJson, withAuth } from "@/lib/api";
 import { clientInputSchema } from "@/lib/validation";
 import { audit } from "@/lib/audit";
+import { assertFeature } from "@/lib/usage";
 
 type Ctx = { params: Promise<{ id: string }> };
 
 export const PATCH = withAuth(["admin", "analyst"], async ({ user, supabase }, req: Request, ctx: Ctx) => {
+  assertFeature(user.org!, "clients");
   const { id } = await ctx.params;
   const input = clientInputSchema.parse(await readJson(req));
   const { data, error } = await supabase.from("clients").update(input).eq("id", id).select("id");

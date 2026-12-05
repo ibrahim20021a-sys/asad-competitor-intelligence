@@ -8,6 +8,8 @@ import { BulkPasteForm } from "@/components/BulkPasteForm";
 import { ImageAdForm } from "@/components/ImageAdForm";
 import { DistributionPie, TrackingChart } from "@/components/Charts";
 import { computeTracking } from "@/lib/tracking";
+import { hasFeature } from "@/lib/plans";
+import { LockedButton, LockedFeature } from "@/components/LockedFeature";
 import { Badge, Card, EmptyState, Notice, PageHeader, Stat } from "@/components/ui";
 import { canEdit, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -109,7 +111,11 @@ export default async function CompetitorPage({
                 <AnalyzeButton kind="content" competitorIds={[c.id]} disabled={!ads.length} />
                 <AnalyzeButton kind="audience" competitorIds={[c.id]} disabled={!ads.length} />
                 <AnalyzeButton kind="budget" competitorIds={[c.id]} />
-                <AnalyzeButton kind="ideas" competitorIds={[c.id]} disabled={!ads.length} label="أفكار إعلانية لمواجهته" />
+                {hasFeature(user.org!, "ideas") ? (
+                  <AnalyzeButton kind="ideas" competitorIds={[c.id]} disabled={!ads.length} label="أفكار إعلانية لمواجهته" />
+                ) : (
+                  <LockedButton feature="ideas" label="أفكار إعلانية لمواجهته" />
+                )}
               </div>
               {!ads.length ? (
                 <Notice tone="info" title="الخطوة الأولى: أضف إعلانات">
@@ -140,7 +146,10 @@ export default async function CompetitorPage({
         </Notice>
       ) : null}
 
-      {ads.length ? (
+      {ads.length && !hasFeature(user.org!, "tracking") ? (
+        <div className="mb-6"><LockedFeature feature="tracking" text="شوف متى يطلق منافسك عرضاً جديداً ومتى يوقفه، مع رسم نشاطه لآخر 12 أسبوعاً. متوفرة من باقة" /></div>
+      ) : null}
+      {ads.length && hasFeature(user.org!, "tracking") ? (
         <Card title="تتبّع التغيّرات (آخر 12 أسبوعاً)" className="mb-6"
           action={<span className="text-xs text-ink-400">آخر 7 أيام: <span className="text-emerald-400">+{tracking.last7.started} بدأت</span> · <span className="text-red-400">{tracking.last7.stopped} توقفت</span></span>}>
           <div className="grid gap-4 xl:grid-cols-3">

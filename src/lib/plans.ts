@@ -5,6 +5,17 @@
 
 export type PlanId = "trial" | "starter" | "pro" | "agency";
 
+/** خدمات تُفتح حسب الباقة (التحليل والمقارنة والتقارير الأساسية متاحة للجميع). */
+export type Feature = "ideas" | "tracking" | "clients" | "client_reports" | "weekly_report";
+
+export const FEATURE_LABELS: Record<Feature, string> = {
+  ideas: "الأفكار الإعلانية",
+  tracking: "تتبّع التغيّرات",
+  clients: "مساحات العملاء",
+  client_reports: "تقارير العملاء بهويتك",
+  weekly_report: "التقرير الأسبوعي بالإيميل",
+};
+
 export interface Plan {
   id: PlanId;
   name: string;
@@ -14,6 +25,7 @@ export interface Plan {
   members: number;
   tagline: string;
   features: string[];
+  unlocks: Feature[];
 }
 
 export const TRIAL_DAYS = 14;
@@ -27,7 +39,8 @@ export const PLANS: Record<PlanId, Plan> = {
     aiAnalysesPerMonth: 15,
     members: 1,
     tagline: `${TRIAL_DAYS} يوماً بكل الميزات`,
-    features: ["3 منافسين", "15 تحليلاً بالذكاء الاصطناعي", "تقارير PDF", "مستخدم واحد"],
+    features: ["3 منافسين", "15 تحليلاً بالذكاء الاصطناعي", "كل الخدمات للتجربة", "مستخدم واحد"],
+    unlocks: ["ideas", "tracking", "clients", "client_reports", "weekly_report"],
   },
   starter: {
     id: "starter",
@@ -37,7 +50,8 @@ export const PLANS: Record<PlanId, Plan> = {
     aiAnalysesPerMonth: 100,
     members: 2,
     tagline: "لأصحاب المشاريع",
-    features: ["10 منافسين", "100 تحليل شهرياً", "أفكار إعلانية بلهجة عراقية", "تقارير PDF", "مستخدمان"],
+    features: ["10 منافسين", "100 تحليل شهرياً", "تحليل المحتوى والعروض والجمهور", "تقدير الميزانية والمقارنة", "تقارير PDF", "مستخدمان"],
+    unlocks: [],
   },
   pro: {
     id: "pro",
@@ -47,7 +61,8 @@ export const PLANS: Record<PlanId, Plan> = {
     aiAnalysesPerMonth: 400,
     members: 5,
     tagline: "للمسوّقين والفرق",
-    features: ["30 منافساً", "400 تحليل شهرياً", "مساحات للعملاء", "تتبّع التغيّرات", "5 مستخدمين"],
+    features: ["30 منافساً", "400 تحليل شهرياً", "كل ميزات الأساسية", "أفكار إعلانية بلهجة عراقية", "تتبّع التغيّرات", "مساحات للعملاء", "تقرير أسبوعي بالإيميل", "5 مستخدمين"],
+    unlocks: ["ideas", "tracking", "clients", "weekly_report"],
   },
   agency: {
     id: "agency",
@@ -57,7 +72,8 @@ export const PLANS: Record<PlanId, Plan> = {
     aiAnalysesPerMonth: 1500,
     members: 15,
     tagline: "للوكالات الإعلانية",
-    features: ["100 منافس", "1500 تحليل شهرياً", "تقارير بهويتك لعملائك", "عملاء غير محدودين", "15 مستخدماً"],
+    features: ["100 منافس", "1500 تحليل شهرياً", "كل ميزات المحترفة", "تقارير العملاء بهويتك", "15 مستخدماً"],
+    unlocks: ["ideas", "tracking", "clients", "client_reports", "weekly_report"],
   },
 };
 
@@ -106,3 +122,12 @@ export const STATE_LABELS: Record<OrgState, string> = {
   expired: "منتهي",
   suspended: "موقوف",
 };
+
+export function hasFeature(org: OrgLike, feature: Feature): boolean {
+  return planOf(org).unlocks.includes(feature);
+}
+
+/** أرخص باقة مدفوعة تفتح الخدمة. */
+export function minPlanFor(feature: Feature): Plan {
+  return PLANS[PAID_PLANS.find((id) => PLANS[id].unlocks.includes(feature)) ?? "agency"];
+}

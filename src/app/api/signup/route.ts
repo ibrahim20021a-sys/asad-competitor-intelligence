@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, errorResponse, readJson } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { TRIAL_DAYS } from "@/lib/plans";
-import { audit } from "@/lib/audit";
+import { createTrialOrg } from "@/lib/orgs";
 
 const schema = z.object({
   full_name: z.string().trim().min(2, "الاسم قصير").max(120),
@@ -53,24 +52,12 @@ export async function POST(req: Request) {
     }
     const userId = created.user.id;
 
-    const { data: org, error: oErr } = await admin
-      .from("organizations")
-      .insert({
-        name: input.company,
-        plan: "trial",
-        trial_ends_at: new Date(Date.now() + TRIAL_DAYS * 86_400_000).toISOString(),
-        contact_phone: input.phone,
-        created_by: userId,
-      })
-      .select("id")
-      .single();
-    if (oErr || !org) {
+    try {
+      await createTrialOrg({ userId, company: input.company, phone: input.phone, fullName: input.full_name, source: "signup" });
+    } catch (e) {
       await admin.auth.admin.deleteUser(userId);
-      throw new Error("تعذّر إنشاء مساحة العمل");
+      throw e;
     }
-    await admin.from("organization_members").insert({ org_id: org.id, user_id: userId, role: "admin" });
-    await admin.from("profiles").update({ full_name: input.full_name, current_org_id: org.id }).eq("id", userId);
-    await audit(userId, "org.signup", "organization", org.id, { company: input.company }, org.id);
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (e) {
     return errorResponse(e);

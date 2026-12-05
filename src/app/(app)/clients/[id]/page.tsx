@@ -5,6 +5,8 @@ import { IdeasRunner } from "@/components/IdeasRunner";
 import { CompareBars } from "@/components/Charts";
 import { Badge, Card, EmptyState, PageHeader, Stat } from "@/components/ui";
 import { canEdit, requireUser } from "@/lib/auth";
+import { hasFeature } from "@/lib/plans";
+import { LockedButton } from "@/components/LockedFeature";
 import { createClient } from "@/lib/supabase/server";
 import { budgetFor } from "@/lib/services/analyze";
 import { getSetting } from "@/lib/settings";
@@ -52,7 +54,11 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         subtitle={<span className="flex gap-2">{client.industry ?? "بدون قطاع"} {client.status === "archived" ? <Badge>مؤرشف</Badge> : null}</span>}
         actions={
           <>
-            <Link href={`/reports/clients/${client.id}`} className="btn-gold"><FileText className="h-4 w-4" /> تقرير العميل PDF</Link>
+            {hasFeature(user.org!, "client_reports") ? (
+              <Link href={`/reports/clients/${client.id}`} className="btn-gold"><FileText className="h-4 w-4" /> تقرير العميل PDF</Link>
+            ) : (
+              <LockedButton feature="client_reports" label="تقرير العميل PDF" />
+            )}
             {editable ? <Link href={`/clients/${client.id}/edit`} className="btn-ghost"><Pencil className="h-4 w-4" /> تعديل</Link> : null}
           </>
         }
