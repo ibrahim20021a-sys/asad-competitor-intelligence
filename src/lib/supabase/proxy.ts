@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/privacy", "/terms", "/auth/callback", "/api/signup", "/api/track", "/api/free-analysis", "/api/health", "/api/cron", "/setup"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/privacy", "/terms", "/manifest.webmanifest", "/en", "/auth/callback", "/api/signup", "/api/track", "/api/free-analysis", "/api/health", "/api/cron", "/setup"];
 
 /** تحديث جلسة Supabase في كل طلب وإعادة توجيه غير المسجلين إلى صفحة الدخول. */
 export async function updateSession(request: NextRequest) {
@@ -48,7 +48,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isAuthed && (path === "/login" || path === "/signup" || path === "/")) {
+  if (isAuthed && ["/login", "/signup", "/", "/en", "/en/login", "/en/signup"].includes(path)) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 

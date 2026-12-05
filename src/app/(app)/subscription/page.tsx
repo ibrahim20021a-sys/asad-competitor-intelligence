@@ -78,7 +78,7 @@ export default async function SubscriptionPage() {
             <Meter label="رصيد الذكاء الاصطناعي هذا الشهر" used={usage.aiAnalysesThisMonth} max={plan.aiAnalysesPerMonth} />
             <Meter label="أعضاء الفريق" used={usage.members} max={plan.members} />
           </div>
-          <p className="mt-3 text-xs text-ink-500">رصيد الذكاء الاصطناعي يشمل التحليلات وأعمال الستوديو، ويتجدد أول كل شهر. تقديرات الميزانية لا تُحسب ضمنه.</p>
+          <p className="mt-3 text-xs text-ink-500">رصيد الذكاء الاصطناعي يشمل التحليلات وأعمال الستوديو ورسائل المساعد الذكي، ويتجدد أول كل شهر. تقديرات الميزانية لا تُحسب ضمنه.</p>
         </Card>
       </div>
 

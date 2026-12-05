@@ -16,6 +16,7 @@ import { Logo } from "@/components/ui";
 import { PAID_PLANS, PLANS, TRIAL_DAYS } from "@/lib/plans";
 import { FreeTool } from "@/components/FreeTool";
 import { Track } from "@/components/Track";
+import { InstallApp } from "@/components/InstallApp";
 
 export const metadata: Metadata = {
   title: { absolute: "اصعد CI — اعرف شنو يعلن منافسك وتفوّق عليه" },
@@ -59,6 +60,7 @@ export default function Landing() {
           <nav className="flex items-center gap-2">
             <a href="#pricing" className="hidden px-3 text-sm text-ink-300 hover:text-gold-400 sm:inline">الأسعار</a>
             <a href="#faq" className="hidden px-3 text-sm text-ink-300 hover:text-gold-400 sm:inline">أسئلة شائعة</a>
+            <Link href="/en" className="px-3 text-sm text-ink-300 hover:text-gold-400" lang="en">English</Link>
             <Link href="/login" className="btn-ghost px-3 py-1.5">دخول</Link>
             <Link href="/signup" className="btn-gold px-3 py-1.5">جرّب مجاناً</Link>
           </nav>
@@ -225,7 +227,10 @@ export default function Landing() {
       <section className="border-t border-ink-800">
         <div className="mx-auto max-w-4xl px-4 py-20 text-center">
           <h2 className="text-3xl font-black sm:text-4xl">منافسك ديعلن هسه. <span className="gold-text">إنت شنو تنتظر؟</span></h2>
-          <Link href="/signup" className="btn-gold mt-8 px-8 py-3 text-base">ابدأ تجربتك المجانية</Link>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link href="/signup" className="btn-gold px-8 py-3 text-base">ابدأ تجربتك المجانية</Link>
+            <InstallApp />
+          </div>
         </div>
       </section>
 

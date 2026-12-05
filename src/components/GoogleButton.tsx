@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 
-export function GoogleButton({ label = "الدخول بحساب Google" }: { label?: string }) {
+export function GoogleButton({ label = "الدخول بحساب Google", lang = "ar" }: { label?: string; lang?: "ar" | "en" }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,7 +16,10 @@ export function GoogleButton({ label = "الدخول بحساب Google" }: { lab
     });
     if (error) {
       setLoading(false);
-      setError(/not enabled|provider/i.test(error.message) ? "الدخول بـ Google غير مفعّل بعد. استخدم البريد وكلمة المرور." : "تعذّر الدخول بـ Google: " + error.message);
+      const off = /not enabled|provider/i.test(error.message);
+      setError(lang === "en"
+        ? (off ? "Google sign-in isn't enabled yet. Use email and password." : "Google sign-in failed: " + error.message)
+        : (off ? "الدخول بـ Google غير مفعّل بعد. استخدم البريد وكلمة المرور." : "تعذّر الدخول بـ Google: " + error.message));
     }
   }
 
@@ -29,17 +32,17 @@ export function GoogleButton({ label = "الدخول بحساب Google" }: { lab
           <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
           <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z" />
         </svg>
-        {loading ? "جارٍ التحويل…" : label}
+        {loading ? (lang === "en" ? "Redirecting…" : "جارٍ التحويل…") : label}
       </button>
       {error ? <p role="alert" className="mt-2 text-xs text-red-300">{error}</p> : null}
     </div>
   );
 }
 
-export function OrDivider() {
+export function OrDivider({ lang = "ar" }: { lang?: "ar" | "en" }) {
   return (
     <div className="my-5 flex items-center gap-3 text-xs text-ink-500">
-      <div className="h-px flex-1 bg-ink-700" />أو<div className="h-px flex-1 bg-ink-700" />
+      <div className="h-px flex-1 bg-ink-700" />{lang === "en" ? "or" : "أو"}<div className="h-px flex-1 bg-ink-700" />
     </div>
   );
 }

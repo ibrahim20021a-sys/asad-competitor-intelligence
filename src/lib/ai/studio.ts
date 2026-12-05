@@ -11,7 +11,7 @@ export const TOOL_LABELS: Record<StudioTool, string> = {
   calendar: "تقويم المحتوى الشهري",
 };
 
-export const DIALECTS = ["عراقية", "خليجية", "مصرية", "شامية", "فصحى مبسطة"] as const;
+export const DIALECTS = ["عراقية", "خليجية", "مصرية", "شامية", "فصحى مبسطة", "English"] as const;
 export const TONES = ["ودّي", "حماسي", "فاخر", "مضحك", "رسمي"] as const;
 export const PLATFORMS = ["فيسبوك وإنستغرام", "تيك توك", "سناب شات", "واتساب"] as const;
 
@@ -121,7 +121,9 @@ function briefText(b: Brief, competitor: string | null): string {
     `شنو يبيع / موضوع الإعلان: ${b.product}`,
     b.offer ? `العرض الحالي (حسب المستخدم): ${b.offer}` : "العرض الحالي: غير محدد — لا تخترع عرضاً",
     b.audience ? `الجمهور: ${b.audience}` : "",
-    `اللهجة: ${b.dialect} · النبرة: ${b.tone} · المنصة: ${b.platform}`,
+    b.dialect === "English"
+      ? `اللغة: الإنكليزية — اكتب كل النصوص الموجهة للجمهور (العناوين، النصوص، الكابشن، الكلام) بالإنكليزية · النبرة: ${b.tone} · المنصة: ${b.platform}`
+      : `اللهجة: ${b.dialect} · النبرة: ${b.tone} · المنصة: ${b.platform}`,
     b.notes ? `ملاحظات: ${b.notes}` : "",
     competitor ? `\nإعلانات منافس للتميّز عنه (للاستلهام فقط):\n${competitor}` : "",
   ]

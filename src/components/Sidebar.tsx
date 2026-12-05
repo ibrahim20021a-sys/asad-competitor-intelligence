@@ -19,15 +19,18 @@ import {
   Briefcase,
   CreditCard,
   Wand2,
+  Bot,
   Building2,
 } from "lucide-react";
 import { Logo } from "@/components/ui";
 import type { AppRole } from "@/lib/types";
+import { InstallApp } from "@/components/InstallApp";
 import { ROLE_LABELS } from "@/lib/types";
 
 const NAV: { href: string; label: string; icon: typeof LayoutDashboard; roles?: AppRole[]; platform?: boolean }[] = [
   { href: "/dashboard", label: "لوحة التحكم", icon: LayoutDashboard },
   { href: "/studio", label: "ستوديو الذكاء الاصطناعي", icon: Wand2 },
+  { href: "/assistant", label: "المساعد الذكي", icon: Bot },
   { href: "/clients", label: "العملاء", icon: Briefcase },
   { href: "/competitors", label: "المنافسون", icon: Users },
   { href: "/ads", label: "الإعلانات", icon: Megaphone },
@@ -81,6 +84,7 @@ export function Sidebar({
 
   const footer = (
     <div className="mt-4 border-t border-ink-700 pt-4">
+      <div className="mb-3"><InstallApp variant="sidebar" /></div>
       <div className="mb-3 text-sm">
         {orgName ? <div className="mb-1 truncate text-xs text-ink-400">{orgName}</div> : null}
         <div className="font-medium text-ink-100">{name}</div>

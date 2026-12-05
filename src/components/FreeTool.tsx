@@ -27,7 +27,27 @@ function Section({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-export function FreeTool() {
+const T = {
+  ar: {
+    fail: "تعذّر التحليل", notAds: "النص ما يبين إعلانات. افتح صفحة المنافس بمكتبة إعلانات Meta، حدّد الإعلانات وانسخها والصقها هنا.",
+    net: "تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.", open: "افتح صفحة منافسك في", lib: "مكتبة إعلانات Meta", paste: "، انسخ نصوص إعلاناته، والصقها هنا:",
+    ph: "مثال: نشط · بدأ عرضه في 1 ديسمبر · عرض خاص: خصم 30% على كل الوجبات… ", privacy: "ما نحفظ النص اللي تلصقه.",
+    busy: "ديحلل… (حوالي 15 ثانية)", go: "حلّل مجاناً", offers: "العروض اللي يستخدمها", angles: "رسائله وزواياه", weak: "نقاط ضعفه",
+    opp: "أهم فرصة إلك", sample: "فكرة إعلانية تجريبية (1 من 6)", note: "ملاحظة: ",
+    locked: "5 أفكار إضافية + الجمهور المحتمل + تقدير الميزانية + المقارنة وتقرير PDF", cta: "سجّل مجاناً وشوف الكل", signup: "/signup",
+  },
+  en: {
+    fail: "Analysis failed", notAds: "That doesn't look like ads. Open the competitor in the Meta Ad Library, select the ads, copy and paste them here.",
+    net: "Connection failed. Check your internet and try again.", open: "Open your competitor in the", lib: "Meta Ad Library", paste: ", copy their ad texts and paste them here:",
+    ph: "e.g. Active · Started running on Dec 1 · Winter deal: 30% off all meals…", privacy: "We don't store the text you paste.",
+    busy: "Analyzing… (about 15 seconds)", go: "Analyze for free", offers: "Offers they use", angles: "Messages & angles", weak: "Weak spots",
+    opp: "Your biggest opportunity", sample: "Sample ad idea (1 of 6)", note: "Note: ",
+    locked: "5 more ideas + likely audience + budget estimate + comparison & PDF report", cta: "Sign up free to see everything", signup: "/en/signup",
+  },
+};
+
+export function FreeTool({ lang = "ar" }: { lang?: "ar" | "en" }) {
+  const t = T[lang];
   const [text, setText] = useState("");
   const [hp, setHp] = useState("");
   const [loading, setLoading] = useState(false);
@@ -43,14 +63,14 @@ export function FreeTool() {
       const r = await fetch("/api/free-analysis", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, website: hp }),
+        body: JSON.stringify({ text, website: hp, lang }),
       });
       const b = await r.json().catch(() => ({}));
-      if (!r.ok) setError(b.error ?? "تعذّر التحليل");
-      else if (!b.is_ads) setError("النص ما يبين إعلانات. افتح صفحة المنافس بمكتبة إعلانات Meta، حدّد الإعلانات وانسخها والصقها هنا.");
+      if (!r.ok) setError(b.error ?? t.fail);
+      else if (!b.is_ads) setError(t.notAds);
       else setRes(b);
     } catch {
-      setError("تعذّر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.");
+      setError(t.net);
     }
     setLoading(false);
   }
@@ -62,9 +82,9 @@ export function FreeTool() {
     <div className="rounded-3xl border border-gold-700/60 bg-ink-900/70 p-5 sm:p-8">
       <form onSubmit={run} className="space-y-3">
         <label htmlFor="free-text" className="block text-sm text-ink-300">
-          افتح صفحة منافسك في{" "}
-          <a href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener noreferrer" className="text-gold-400 underline">مكتبة إعلانات Meta</a>
-          ، انسخ نصوص إعلاناته، والصقها هنا:
+          {t.open}{" "}
+          <a href="https://www.facebook.com/ads/library/" target="_blank" rel="noopener noreferrer" className="text-gold-400 underline">{t.lib}</a>
+          {t.paste}
         </label>
         <textarea
           id="free-text"
@@ -74,13 +94,13 @@ export function FreeTool() {
           maxLength={8000}
           required
           className="input min-h-36 resize-y text-sm leading-7"
-          placeholder="مثال: نشط · بدأ عرضه في 1 ديسمبر · عرض خاص: خصم 30% على كل الوجبات… "
+          placeholder={t.ph}
         />
         <input value={hp} onChange={(e) => setHp(e.target.value)} name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-ink-500">ما نحفظ النص اللي تلصقه. {text.length}/8000</span>
+          <span className="text-xs text-ink-500">{t.privacy} {text.length}/8000</span>
           <button className="btn-gold px-5" disabled={loading || text.trim().length < 60}>
-            <Sparkles className="h-4 w-4" /> {loading ? "ديحلل… (حوالي 15 ثانية)" : "حلّل مجاناً"}
+            <Sparkles className="h-4 w-4" /> {loading ? t.busy : t.go}
           </button>
         </div>
       </form>
@@ -91,24 +111,24 @@ export function FreeTool() {
         <div className="mt-6 space-y-5 border-t border-ink-800 pt-6">
           {res.summary ? <p className="leading-8">{res.summary}</p> : null}
           <div className="grid gap-5 md:grid-cols-2">
-            <Section title="العروض اللي يستخدمها" items={res.offers} />
-            <Section title="رسائله وزواياه" items={res.angles} />
-            <Section title="نقاط ضعفه" items={res.weaknesses} />
+            <Section title={t.offers} items={res.offers} />
+            <Section title={t.angles} items={res.angles} />
+            <Section title={t.weak} items={res.weaknesses} />
             {res.opportunity ? (
               <div>
-                <div className="mb-1.5 text-sm font-semibold text-gold-400">أهم فرصة إلك</div>
+                <div className="mb-1.5 text-sm font-semibold text-gold-400">{t.opp}</div>
                 <p className="text-sm leading-7 text-ink-200">{res.opportunity}</p>
               </div>
             ) : null}
           </div>
           {res.sample_idea?.headline ? (
             <div className="rounded-xl border border-gold-700/50 bg-gold-500/5 p-4">
-              <div className="text-xs text-gold-400">فكرة إعلانية تجريبية (1 من 6)</div>
+              <div className="text-xs text-gold-400">{t.sample}</div>
               <div className="mt-1 font-bold">{res.sample_idea.headline}</div>
               <p className="mt-1 whitespace-pre-line text-sm leading-7 text-ink-200">{res.sample_idea.primary_text}</p>
             </div>
           ) : null}
-          {res.data_note ? <p className="text-xs text-ink-500">ملاحظة: {res.data_note}</p> : null}
+          {res.data_note ? <p className="text-xs text-ink-500">{t.note}{res.data_note}</p> : null}
 
           <div className="relative overflow-hidden rounded-xl border border-ink-700 p-5">
             <div className="pointer-events-none select-none space-y-2 blur-[3px]" aria-hidden="true">
@@ -118,8 +138,8 @@ export function FreeTool() {
             <div className="absolute inset-0 grid place-items-center bg-ink-950/60 p-4 text-center">
               <div>
                 <Lock className="mx-auto h-5 w-5 text-gold-400" />
-                <div className="mt-2 font-bold">5 أفكار إضافية + الجمهور المحتمل + تقدير الميزانية + المقارنة وتقرير PDF</div>
-                <Link href="/signup" onClick={cta} className="btn-gold mt-3">سجّل مجاناً وشوف الكل</Link>
+                <div className="mt-2 font-bold">{t.locked}</div>
+                <Link href={t.signup} onClick={cta} className="btn-gold mt-3">{t.cta}</Link>
               </div>
             </div>
           </div>

@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SignupForm } from "@/components/SignupForm";
+import { GoogleButton, OrDivider } from "@/components/GoogleButton";
+import { TRIAL_DAYS } from "@/lib/plans";
+import { Track } from "@/components/Track";
+
+export const metadata: Metadata = { title: "Start your free trial" };
+
+export default function EnSignup() {
+  return (
+    <main className="grid min-h-screen place-items-center bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.12),transparent_60%)] p-4">
+      <Track event="signup_view" />
+      <div className="w-full max-w-md">
+        <div className="card">
+          <h1 className="mb-1 text-lg font-bold">Start your free trial</h1>
+          <p className="mb-6 text-sm text-ink-400">{TRIAL_DAYS} days with every feature. No credit card.</p>
+          <GoogleButton lang="en" label="Sign up with Google" />
+          <OrDivider lang="en" />
+          <SignupForm lang="en" />
+          <p className="mt-4 text-center text-xs text-ink-500">Note: the dashboard is in Arabic. AI Studio and the assistant can write in English.</p>
+        </div>
+        <p className="mt-6 text-center text-sm text-ink-400">
+          Have an account? <Link href="/en/login" className="text-gold-400 hover:underline">Sign in</Link> · <Link href="/" className="hover:text-gold-400" lang="ar">العربية</Link>
+        </p>
+      </div>
+    </main>
+  );
+}

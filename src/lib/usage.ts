@@ -14,7 +14,7 @@ export interface Usage {
 /** الاستهلاك الحالي لمساحة العمل (عبر مفتاح الخدمة، مقيّد صراحة بـ org_id). */
 export async function getUsage(orgId: string): Promise<Usage> {
   const admin = createAdminClient();
-  const [c, a, m, st] = await Promise.all([
+  const [c, a, m, st, au] = await Promise.all([
     admin.from("competitors").select("id", { count: "exact", head: true }).eq("org_id", orgId),
     admin
       .from("analyses")
@@ -25,9 +25,10 @@ export async function getUsage(orgId: string): Promise<Usage> {
       .gte("created_at", startOfMonthIso()),
     admin.from("organization_members").select("user_id", { count: "exact", head: true }).eq("org_id", orgId),
     admin.from("studio_items").select("id", { count: "exact", head: true }).eq("org_id", orgId).gte("created_at", startOfMonthIso()),
+    admin.from("ai_usage").select("id", { count: "exact", head: true }).eq("org_id", orgId).gte("created_at", startOfMonthIso()),
   ]);
   // أعمال الستوديو تُحسب ضمن رصيد الذكاء الاصطناعي الشهري
-  return { competitors: c.count ?? 0, aiAnalysesThisMonth: (a.count ?? 0) + (st.count ?? 0), members: m.count ?? 0 };
+  return { competitors: c.count ?? 0, aiAnalysesThisMonth: (a.count ?? 0) + (st.count ?? 0) + (au.count ?? 0), members: m.count ?? 0 };
 }
 
 type Limit = "competitors" | "ai" | "members";
@@ -61,3 +62,8 @@ export function assertFeature(org: Organization, feature: Feature): void {
 }
 
 export type { SupabaseClient };
+
+/** يسجّل استخداماً للذكاء الاصطناعي لا تُحفظ نتيجته (مثل رسالة للمساعد). */
+export async function recordAiUsage(orgId: string, userId: string, kind: "assistant"): Promise<void> {
+  await createAdminClient().from("ai_usage").insert({ org_id: orgId, user_id: userId, kind });
+}

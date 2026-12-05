@@ -9,8 +9,9 @@ import { clientIp, countEvents, logEvent, makeLimiter } from "@/lib/events";
 export const maxDuration = 60;
 
 const schema = z.object({
-  text: z.string().trim().min(60, "الصق نص إعلان واحد على الأقل (60 حرفاً فأكثر).").max(8000, "النص طويل؛ الصق أول 8000 حرف فقط."),
+  text: z.string().trim().min(60, "الصق نص إعلان واحد على الأقل (60 حرفاً فأكثر). / Paste at least one ad (60+ characters).").max(8000, "النص طويل؛ الصق أول 8000 حرف فقط."),
   website: z.string().max(0).optional(), // فخ للبوتات
+  lang: z.enum(["ar", "en"]).default("ar"),
 });
 
 const perHour = makeLimiter(3, 60 * 60 * 1000);
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
 
     const { data } = await completeJson(
       { provider: cfg.provider, apiKey: cfg.apiKey, model: cfg.model, timeoutMs: 40_000 },
-      FREE_SYSTEM,
+      input.lang === "en" ? `${FREE_SYSTEM}\n6. Write every field in clear English (the sample idea too).` : FREE_SYSTEM,
       `نص الإعلانات:\n"""\n${input.text}\n"""`,
       3000,
       [2500],
