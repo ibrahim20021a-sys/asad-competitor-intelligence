@@ -3,6 +3,7 @@ import { ArrowRight, Bot, Briefcase, Check, ClipboardPaste, FileText, ImagePlus,
 import { PAID_PLANS, PLANS, TRIAL_DAYS, type PlanId } from "@/lib/plans";
 import { FreeTool } from "@/components/FreeTool";
 import { Track } from "@/components/Track";
+import { RefCapture } from "@/components/RefCapture";
 import { InstallApp } from "@/components/InstallApp";
 
 const FEATURES = [
@@ -59,6 +60,7 @@ export default function EnglishLanding() {
   return (
     <div className="min-h-screen overflow-x-hidden">
       <Track event="landing_view" />
+      <RefCapture />
       <header className="sticky top-0 z-30 border-b border-ink-800 bg-ink-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link href="/en"><Logo /></Link>

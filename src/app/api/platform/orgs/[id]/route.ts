@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ApiError, readJson, withPlatformAdmin } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { audit } from "@/lib/audit";
+import { rewardReferrerIfDue } from "@/lib/referrals";
 
 const bodySchema = z.object({
   plan: z.enum(["trial", "starter", "pro", "agency"]).optional(),
@@ -38,5 +39,6 @@ export const PATCH = withPlatformAdmin(async ({ user }, req: Request, ctx: { par
   const { error } = await admin.from("organizations").update(patch).eq("id", id);
   if (error) throw new Error(error.message);
   await audit(user.id, "platform.org_update", "organization", id, patch, id);
-  return NextResponse.json({ ok: true });
+  const rewarded = await rewardReferrerIfDue(id, user.id);
+  return NextResponse.json({ ok: true, referralRewarded: rewarded });
 });

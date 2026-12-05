@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ApiError, errorResponse, readJson } from "@/lib/api";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { findReferrer, REF_COOKIE } from "@/lib/referrals";
 import { createTrialOrg } from "@/lib/orgs";
 
 const schema = z.object({
@@ -53,7 +54,8 @@ export async function POST(req: Request) {
     const userId = created.user.id;
 
     try {
-      await createTrialOrg({ userId, company: input.company, phone: input.phone, fullName: input.full_name, source: "signup" });
+      const referredBy = await findReferrer(readRefCookie(req));
+      await createTrialOrg({ userId, company: input.company, phone: input.phone, fullName: input.full_name, source: "signup", referredBy });
     } catch (e) {
       await admin.auth.admin.deleteUser(userId);
       throw e;
@@ -62,4 +64,9 @@ export async function POST(req: Request) {
   } catch (e) {
     return errorResponse(e);
   }
+}
+
+function readRefCookie(req: Request): string | null {
+  const m = (req.headers.get("cookie") ?? "").match(new RegExp(`(?:^|;\\s*)${REF_COOKIE}=([^;]+)`));
+  return m ? decodeURIComponent(m[1]) : null;
 }

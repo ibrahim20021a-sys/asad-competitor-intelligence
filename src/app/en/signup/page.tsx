@@ -4,6 +4,7 @@ import { SignupForm } from "@/components/SignupForm";
 import { GoogleButton, OrDivider } from "@/components/GoogleButton";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { Track } from "@/components/Track";
+import { RefCapture } from "@/components/RefCapture";
 
 export const metadata: Metadata = { title: "Start your free trial" };
 
@@ -15,6 +16,7 @@ export default function EnSignup() {
         <div className="card">
           <h1 className="mb-1 text-lg font-bold">Start your free trial</h1>
           <p className="mb-6 text-sm text-ink-400">{TRIAL_DAYS} days with every feature. No credit card.</p>
+          <RefCapture banner lang="en" />
           <GoogleButton lang="en" label="Sign up with Google" />
           <OrDivider lang="en" />
           <SignupForm lang="en" />

@@ -5,6 +5,7 @@ import { Logo } from "@/components/ui";
 import { GoogleButton, OrDivider } from "@/components/GoogleButton";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { Track } from "@/components/Track";
+import { RefCapture } from "@/components/RefCapture";
 
 export const metadata: Metadata = { title: "ابدأ تجربتك المجانية" };
 
@@ -17,6 +18,7 @@ export default function SignupPage() {
         <div className="card">
           <h1 className="mb-1 text-lg font-bold">ابدأ تجربتك المجانية</h1>
           <p className="mb-6 text-sm text-ink-400">{TRIAL_DAYS} يوماً بكل الميزات، بدون بطاقة دفع.</p>
+          <RefCapture banner />
           <GoogleButton label="سجّل بحساب Google" />
           <OrDivider />
           <SignupForm />

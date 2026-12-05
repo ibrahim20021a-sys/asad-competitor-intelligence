@@ -109,7 +109,12 @@ export default async function PlatformPage() {
                 return (
                   <tr key={o.id} className="border-b border-ink-800 align-top last:border-0">
                     <td className="p-2">
-                      <div className="font-medium">{o.name}</div>
+                      <div className="font-medium">
+                        {o.name}
+                        {(o as Organization & { referred_by?: string | null }).referred_by ? (
+                          <span className="mr-2 rounded-full bg-gold-500/10 px-2 py-0.5 text-[10px] text-gold-300" title={`دعوة من: ${list.find((x) => x.id === (o as Organization & { referred_by?: string | null }).referred_by)?.name ?? "—"}`}>🎁 إحالة</span>
+                        ) : null}
+                      </div>
                       <div className="text-xs text-ink-400">سُجّلت {fmtDate(o.created_at)}{o.contact_phone ? ` • ${o.contact_phone}` : ""}</div>
                     </td>
                     <td className="p-2 text-xs"><div>{owner?.full_name ?? "—"}</div><div className="text-ink-400" dir="ltr">{owner?.email}</div></td>

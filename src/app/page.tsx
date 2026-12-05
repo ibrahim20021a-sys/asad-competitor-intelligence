@@ -16,6 +16,7 @@ import { Logo } from "@/components/ui";
 import { PAID_PLANS, PLANS, TRIAL_DAYS } from "@/lib/plans";
 import { FreeTool } from "@/components/FreeTool";
 import { Track } from "@/components/Track";
+import { RefCapture } from "@/components/RefCapture";
 import { InstallApp } from "@/components/InstallApp";
 
 export const metadata: Metadata = {
@@ -53,6 +54,7 @@ export default function Landing() {
   return (
     <div className="min-h-screen overflow-x-hidden">
       <Track event="landing_view" />
+      <RefCapture />
       {/* شريط علوي */}
       <header className="sticky top-0 z-30 border-b border-ink-800 bg-ink-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">

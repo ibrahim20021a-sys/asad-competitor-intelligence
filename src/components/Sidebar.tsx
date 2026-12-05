@@ -20,6 +20,7 @@ import {
   CreditCard,
   Wand2,
   Bot,
+  Gift,
   Building2,
 } from "lucide-react";
 import { Logo } from "@/components/ui";
@@ -38,6 +39,7 @@ const NAV: { href: string; label: string; icon: typeof LayoutDashboard; roles?: 
   { href: "/analyses", label: "سجل التحليلات", icon: History },
   { href: "/subscription", label: "الاشتراك", icon: CreditCard },
   { href: "/admin", label: "الفريق", icon: ShieldCheck, roles: ["admin"] },
+  { href: "/referrals", label: "ادعُ واربح", icon: Gift, roles: ["admin"] },
   { href: "/account", label: "حسابي", icon: UserCog },
   { href: "/platform", label: "إدارة المنصة", icon: Building2, platform: true },
   { href: "/settings", label: "إعدادات API", icon: Settings, platform: true },
