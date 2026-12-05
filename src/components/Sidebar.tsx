@@ -18,6 +18,7 @@ import {
   UserCog,
   Briefcase,
   CreditCard,
+  Wand2,
   Building2,
 } from "lucide-react";
 import { Logo } from "@/components/ui";
@@ -26,6 +27,7 @@ import { ROLE_LABELS } from "@/lib/types";
 
 const NAV: { href: string; label: string; icon: typeof LayoutDashboard; roles?: AppRole[]; platform?: boolean }[] = [
   { href: "/dashboard", label: "لوحة التحكم", icon: LayoutDashboard },
+  { href: "/studio", label: "ستوديو الذكاء الاصطناعي", icon: Wand2 },
   { href: "/clients", label: "العملاء", icon: Briefcase },
   { href: "/competitors", label: "المنافسون", icon: Users },
   { href: "/ads", label: "الإعلانات", icon: Megaphone },

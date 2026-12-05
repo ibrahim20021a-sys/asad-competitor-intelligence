@@ -75,10 +75,10 @@ export default async function SubscriptionPage() {
         <Card title="الاستهلاك">
           <div className="space-y-4">
             <Meter label="المنافسون" used={usage.competitors} max={plan.competitors} />
-            <Meter label="تحليلات الذكاء الاصطناعي هذا الشهر" used={usage.aiAnalysesThisMonth} max={plan.aiAnalysesPerMonth} />
+            <Meter label="رصيد الذكاء الاصطناعي هذا الشهر" used={usage.aiAnalysesThisMonth} max={plan.aiAnalysesPerMonth} />
             <Meter label="أعضاء الفريق" used={usage.members} max={plan.members} />
           </div>
-          <p className="mt-3 text-xs text-ink-500">تحليلات الذكاء الاصطناعي تتجدد أول كل شهر. تقديرات الميزانية لا تُحسب ضمنها.</p>
+          <p className="mt-3 text-xs text-ink-500">رصيد الذكاء الاصطناعي يشمل التحليلات وأعمال الستوديو، ويتجدد أول كل شهر. تقديرات الميزانية لا تُحسب ضمنه.</p>
         </Card>
       </div>
 

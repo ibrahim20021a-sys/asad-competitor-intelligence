@@ -71,6 +71,14 @@ export const SETTING_DEFS: SettingDef[] = [
     env: "OPENAI_API_KEY",
   },
   {
+    key: "image_model",
+    label: "نموذج توليد الصور",
+    help: "نموذج Gemini للصور في الستوديو. يحتاج تفعيل الدفع على مشروع Google لمفتاح Gemini.",
+    secret: false,
+    env: "IMAGE_MODEL",
+    defaultValue: "gemini-3.1-flash-image",
+  },
+  {
     key: "resend_api_key",
     label: "مفتاح Resend (إرسال الإيميلات)",
     help: "من resend.com ← API Keys. يُستخدم للتقرير الأسبوعي وتذكيرات الاشتراك. بدونه لا تُرسل أي رسالة.",

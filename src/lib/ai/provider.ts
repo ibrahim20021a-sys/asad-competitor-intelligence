@@ -283,3 +283,50 @@ export async function geminiVisionJson(opts: {
     }
   }
 }
+
+/** يولّد صورة عبر نموذج صور Gemini ("Nano Banana"). يرجع بيانات الصورة base64. */
+export async function geminiGenerateImage(opts: {
+  apiKey: string;
+  model?: string | null;
+  prompt: string;
+  aspectRatio?: string;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+}): Promise<{ mimeType: string; base64: string; model: string }> {
+  const f = opts.fetchImpl ?? fetch;
+  const model = opts.model?.trim() || "gemini-3.1-flash-image";
+  return withTimeout(opts.timeoutMs ?? 90_000, async (signal) => {
+    const res = await f(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        signal,
+        headers: { "content-type": "application/json", "x-goog-api-key": opts.apiKey },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: opts.prompt }] }],
+          generationConfig: {
+            responseModalities: ["IMAGE"],
+            ...(opts.aspectRatio ? { imageConfig: { aspectRatio: opts.aspectRatio } } : {}),
+          },
+        }),
+      },
+    );
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = (body as { error?: { message?: string } }).error?.message ?? "";
+      if (res.status === 429 && /limit:\s*0|free.?tier|billing/i.test(msg)) {
+        throw new AiError("توليد الصور غير متاح بمفتاح Gemini المجاني. فعّل الدفع (Billing) على مشروع Google لمفتاحك حتى يشتغل.", "billing_required");
+      }
+      if (res.status === 400 && /API key/i.test(msg)) throw new AiError("مفتاح Gemini غير صالح", "auth");
+      throw httpError("Gemini", res.status, body);
+    }
+    type Part = { inlineData?: { mimeType?: string; data?: string }; text?: string };
+    const parts = ((body as { candidates?: { content?: { parts?: Part[] } }[] }).candidates?.[0]?.content?.parts ?? []) as Part[];
+    const img = parts.find((p) => p.inlineData?.data);
+    if (!img?.inlineData?.data) {
+      const blocked = (body as { promptFeedback?: { blockReason?: string } }).promptFeedback?.blockReason;
+      throw new AiError(blocked ? `رفض النموذج الطلب (${blocked})` : "لم يُرجع النموذج صورة، جرّب وصفاً مختلفاً", "empty");
+    }
+    return { mimeType: img.inlineData.mimeType ?? "image/png", base64: img.inlineData.data, model };
+  });
+}
