@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { readJson, withAuth } from "@/lib/api";
+import { readJson, withPlatformAdmin } from "@/lib/api";
 import { getSettings } from "@/lib/settings";
 import { testMetaConnection } from "@/lib/meta/client";
 import { completeJson, PROVIDER_LABELS, resolveAiConfig } from "@/lib/ai/provider";
 
-export const POST = withAuth(["admin"], async (_ctx, req: Request) => {
+export const POST = withPlatformAdmin(async (_ctx, req: Request) => {
   const { target } = z.object({ target: z.enum(["meta", "ai"]) }).parse(await readJson(req));
   const s = await getSettings([
     "meta_access_token",

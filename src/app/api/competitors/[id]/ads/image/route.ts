@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/settings";
 import { geminiVisionJson } from "@/lib/ai/provider";
 import { creativeSchema, IMAGE_SYSTEM, MAX_IMAGE_BYTES, sniffImageType } from "@/lib/ai/extract";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { assertWithinLimit } from "@/lib/usage";
 
 export const maxDuration = 90;
 
@@ -13,10 +14,11 @@ const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as
 /** يرفع صورة إعلان، ويقرؤها بـ Gemini، ويعيد بيانات مقترحة للمراجعة (لا يحفظ الإعلان). */
 export const POST = withAuth(
   ["admin", "analyst"],
-  async ({ supabase }, req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  async ({ user, supabase }, req: Request, ctx: { params: Promise<{ id: string }> }) => {
     const { id } = await ctx.params;
     const { data: comp } = await supabase.from("competitors").select("id").eq("id", id).maybeSingle();
     if (!comp) throw new ApiError(404, "المنافس غير موجود");
+    await assertWithinLimit(user.org!, "ai");
 
     let form: FormData;
     try {
@@ -37,7 +39,7 @@ export const POST = withAuth(
     }
 
     const admin = createAdminClient();
-    const path = `${id}/${randomUUID()}.${EXT[mime]}`;
+    const path = `${user.org!.id}/${id}/${randomUUID()}.${EXT[mime]}`;
     const { error: upErr } = await admin.storage.from("ad-creatives").upload(path, buf, { contentType: mime, upsert: false });
     if (upErr) throw new Error("تعذّر رفع الصورة: " + upErr.message);
     const { data: pub } = admin.storage.from("ad-creatives").getPublicUrl(path);

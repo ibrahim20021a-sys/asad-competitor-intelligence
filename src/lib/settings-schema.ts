@@ -71,6 +71,21 @@ export const SETTING_DEFS: SettingDef[] = [
     env: "OPENAI_API_KEY",
   },
   {
+    key: "billing_whatsapp",
+    label: "واتساب الاشتراكات",
+    help: "رقم واتساب بصيغة دولية بدون + (مثال: 9647700000000) يظهر للعملاء في صفحة الاشتراك.",
+    secret: false,
+    env: "BILLING_WHATSAPP",
+    defaultValue: "9647711094000",
+  },
+  {
+    key: "billing_instructions",
+    label: "تعليمات الدفع",
+    help: "تظهر للعملاء في صفحة الاشتراك: رقم زين كاش، الحساب المصرفي، أو أي طريقة دفع تقبلها.",
+    secret: false,
+    env: "BILLING_INSTRUCTIONS",
+  },
+  {
     key: "budget_assumptions",
     label: "افتراضات تقدير الميزانية (JSON)",
     help: "افتراضات قابلة للتعديل يعتمد عليها المقدّر — ليست بيانات سوق موثّقة.",

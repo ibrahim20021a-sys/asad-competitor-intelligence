@@ -17,7 +17,7 @@ export default function LoginPage() {
             <LoginForm />
           </Suspense>
         </div>
-        <p className="mt-6 text-center text-xs text-ink-500">الحسابات يُنشئها مدير النظام فقط.</p>
+        <p className="mt-6 text-center text-sm text-ink-400">جديد هنا؟ <a href="/signup" className="text-gold-400 hover:underline">ابدأ تجربة مجانية</a></p>
       </div>
     </main>
   );

@@ -41,6 +41,16 @@
 
 ---
 
+## 2.5 المنصة كخدمة (SaaS) — مساحات عمل وباقات
+
+- **التسجيل الذاتي**: `/signup` ينشئ حساباً + مساحة عمل جديدة بتجربة مجانية 14 يوماً (حماية honeypot وحد 5 تسجيلات/ساعة لكل IP).
+- **العزل**: كل الجداول تحمل `org_id`، وسياسات RLS تشترط `org_id = private.current_org_id()` ودور العضو داخل تلك المساحة. اختبار العزل: `supabase/tests/03_tenant_isolation.sql`.
+- **الباقات** في `src/lib/plans.ts` (تجربة / الأساسية 29$ / المحترفة 79$ / الوكالات 149$) مع حدود: عدد المنافسين، تحليلات الذكاء الاصطناعي شهرياً (تقديرات الميزانية لا تُحسب)، وأعضاء الفريق. تجاوز الحد يرجع 402 `plan_limit`.
+- **انتهاء الصلاحية**: عند انتهاء التجربة/الاشتراك أو الإيقاف تصبح المساحة للقراءة فقط (402 `subscription_required` لأي كتابة).
+- **الدفع**: يدوي حالياً (زين كاش/تحويل). العميل يطلب الباقة من `/subscription` عبر واتساب، ومالك المنصة يفعّلها من `/platform` (+30 يوم، تغيير الباقة، تمديد التجربة، إيقاف). رقم الواتساب وتعليمات الدفع من «إعدادات API» (`billing_whatsapp`, `billing_instructions`).
+- **الأدوار**: مالك المنصة (`profiles.is_platform_admin`) يرى `/platform` و`/settings`. مدير المساحة يدير فريقه من «الفريق». الأدوار (admin/analyst/viewer) لكل عضوية.
+- **الترحيل 0005** ينقل البيانات القديمة إلى مساحة «اصعد للإعلانات والتسويق الرقمي» بباقة الوكالات، ويجعل المدراء الحاليين ملاك منصة.
+
 ## 3. منهجية تقدير الميزانية
 
 الملف: `src/lib/budget/estimate.ts` (مغطّى باختبارات).
@@ -76,11 +86,13 @@ npm run dev                # http://localhost:3000
 
 ### 4.1 إعداد Supabase
 1. أنشئ مشروعاً في [supabase.com](https://supabase.com).
-2. **SQL Editor** ← شغّل `supabase/migrations/0001_init.sql` ثم `0002_harden_functions.sql` بالترتيب.
+2. **SQL Editor** ← شغّل ملفات `supabase/migrations/0001` … `0005` بالترتيب.
    أو عبر CLI: `supabase link --project-ref <ref> && supabase db push`.
 3. **Project Settings → API**: انسخ `URL` و`publishable key` و`secret key` إلى `.env.local`.
-4. **Authentication → Sign In / Providers**: عطّل **Allow new users to sign up** (الحسابات يُنشئها المدير فقط).
-5. **أول مدير**: من **Authentication → Users → Add user** أنشئ مستخدماً (مع Auto Confirm). **أول مستخدم في النظام يصبح مديراً تلقائياً**، وبعدها تضيف بقية الفريق من «لوحة الإدارة».
+4. **Authentication → Sign In / Providers**: عطّل **Allow new users to sign up** (التسجيل يمر عبر `/api/signup` بمفتاح الخدمة فقط).
+5. **أول حساب**: سجّل من `/signup` (ينشئ مساحة عمل بتجربة). ثم اجعل نفسك مالك المنصة وفعّل مساحتك:
+   `update profiles set is_platform_admin = true where email = 'you@example.com';`
+   `update organizations set plan = 'agency', paid_until = now() + interval '100 years' where id = (select current_org_id from profiles where email = 'you@example.com');`
 
 ### 4.2 متغيرات البيئة
 
@@ -161,6 +173,7 @@ createdb ci_test
 psql -d ci_test -f supabase/tests/00_supabase_stub.sql
 psql -d ci_test -f supabase/migrations/0001_init.sql
 psql -d ci_test -f supabase/migrations/0002_harden_functions.sql
+# … حتى 0005_multi_tenant.sql، ثم supabase/tests/03_tenant_isolation.sql
 psql -d ci_test -f supabase/tests/01_grants.sql
 psql -d ci_test -f supabase/tests/02_rls_test.sql
 ```

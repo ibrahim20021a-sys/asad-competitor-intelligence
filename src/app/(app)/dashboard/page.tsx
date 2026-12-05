@@ -12,9 +12,9 @@ export const metadata: Metadata = { title: "لوحة التحكم" };
 const RUN_TONE = { success: "green", no_data: "gold", failed: "red", skipped: "gray" } as const;
 const RUN_LABEL = { success: "نجح", no_data: "لا بيانات", failed: "فشل", skipped: "تخطّي" } as const;
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ denied?: string; welcome?: string }> }) {
   const user = await requireUser();
-  const { denied } = await searchParams;
+  const { denied, welcome } = await searchParams;
   const supabase = await createClient();
 
   const [{ data: competitors }, { data: ads }, { count: analysesCount }, { data: runs }, { data: analyses }] =
@@ -65,6 +65,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         subtitle="نظرة عامة على نشاط المنافسين الإعلاني من البيانات المتاحة قانونياً"
         actions={canEdit(user.role) ? <Link href="/competitors/new" className="btn-gold">+ إضافة منافس</Link> : null}
       />
+      {welcome ? (
+        <Notice tone="success" className="mb-4">
+          أهلاً بك في اصعد CI 🎉 تجربتك المجانية بدأت. ابدأ بإضافة أول منافس من صفحة «المنافسون»، ثم الصق إعلاناته من مكتبة إعلانات Meta وشغّل التحليل.
+        </Notice>
+      ) : null}
       {denied ? <Notice tone="error" className="mb-4">ليست لديك صلاحية للوصول إلى تلك الصفحة.</Notice> : null}
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { ApiError, readJson, withAuth } from "@/lib/api";
+import { ApiError, readJson, withPlatformAdmin } from "@/lib/api";
 import { listPublicSettings, saveSetting } from "@/lib/settings";
 import { getSettingDef } from "@/lib/settings-schema";
 import { parseAssumptions } from "@/lib/budget/estimate";
 import { audit } from "@/lib/audit";
 
-export const GET = withAuth(["admin"], async () => {
+export const GET = withPlatformAdmin(async () => {
   return NextResponse.json({ settings: await listPublicSettings() });
 });
 
@@ -14,7 +14,7 @@ const bodySchema = z.object({
   values: z.record(z.string(), z.string().max(8000).nullable()),
 });
 
-export const PUT = withAuth(["admin"], async ({ user }, req: Request) => {
+export const PUT = withPlatformAdmin(async ({ user }, req: Request) => {
   const { values } = bodySchema.parse(await readJson(req));
   const changed: string[] = [];
   for (const [key, raw] of Object.entries(values)) {

@@ -7,6 +7,25 @@ export interface Profile {
   role: AppRole;
   is_active: boolean;
   created_at: string;
+  current_org_id?: string | null;
+  is_platform_admin?: boolean;
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  plan: string;
+  status: "active" | "suspended";
+  trial_ends_at: string | null;
+  paid_until: string | null;
+  contact_phone: string | null;
+  created_at: string;
+}
+
+/** المستخدم الحالي: role = دوره داخل مساحة العمل الحالية. */
+export interface CurrentUser extends Profile {
+  org: Organization | null;
+  is_platform_admin: boolean;
 }
 
 export interface Competitor {

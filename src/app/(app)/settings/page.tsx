@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { SettingsForm } from "@/components/SettingsForm";
 import { Notice, PageHeader } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
+import { requirePlatformAdmin } from "@/lib/auth";
 import { listPublicSettings } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "إعدادات API" };
 
 export default async function SettingsPage() {
-  await requireUser(["admin"]);
+  await requirePlatformAdmin();
   let settings;
   let error: string | null = null;
   try {
@@ -17,7 +17,7 @@ export default async function SettingsPage() {
   }
   return (
     <>
-      <PageHeader title="إعدادات API" subtitle="المفاتيح تُخزَّن مشفّرة (AES-256-GCM) ولا تُعرض كاملة أبداً" />
+      <PageHeader title="إعدادات المنصة (API)" subtitle="إعدادات عامة لكل مساحات العمل — تظهر لمالك المنصة فقط. المفاتيح مشفّرة ولا تُعرض كاملة." />
       <Notice tone="info" className="mb-4" title="عن Meta Ad Library API">
         الواجهة الرسمية تُرجع الإعلانات التجارية فقط إذا وصلت إلى الاتحاد الأوروبي/المملكة المتحدة، إضافة إلى إعلانات القضايا الاجتماعية والسياسة في كل الدول.
         بيانات الصرف تُنشر كنطاقات للإعلانات السياسية فقط. يتطلب الوصول تطبيقاً في developers.facebook.com وتأكيد الهوية.

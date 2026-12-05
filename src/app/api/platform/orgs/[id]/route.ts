@@ -1,0 +1,42 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { ApiError, readJson, withPlatformAdmin } from "@/lib/api";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { audit } from "@/lib/audit";
+
+const bodySchema = z.object({
+  plan: z.enum(["trial", "starter", "pro", "agency"]).optional(),
+  extendDays: z.number().int().min(1).max(400).optional(),
+  extendTrialDays: z.number().int().min(1).max(60).optional(),
+  status: z.enum(["active", "suspended"]).optional(),
+  cancelPaid: z.boolean().optional(),
+});
+
+/** تفعيل/تمديد/إيقاف اشتراك مساحة عمل — لمالك المنصة فقط. */
+export const PATCH = withPlatformAdmin(async ({ user }, req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const { id } = await ctx.params;
+  const input = bodySchema.parse(await readJson(req));
+  const admin = createAdminClient();
+  const { data: org } = await admin.from("organizations").select("*").eq("id", id).maybeSingle();
+  if (!org) throw new ApiError(404, "مساحة العمل غير موجودة");
+
+  const patch: Record<string, unknown> = {};
+  if (input.plan) patch.plan = input.plan;
+  if (input.status) patch.status = input.status;
+  if (input.extendDays) {
+    const base = org.paid_until && new Date(org.paid_until) > new Date() ? new Date(org.paid_until) : new Date();
+    patch.paid_until = new Date(base.getTime() + input.extendDays * 86_400_000).toISOString();
+    if (!input.plan && org.plan === "trial") patch.plan = "starter";
+  }
+  if (input.extendTrialDays) {
+    const base = org.trial_ends_at && new Date(org.trial_ends_at) > new Date() ? new Date(org.trial_ends_at) : new Date();
+    patch.trial_ends_at = new Date(base.getTime() + input.extendTrialDays * 86_400_000).toISOString();
+  }
+  if (input.cancelPaid) patch.paid_until = null;
+  if (Object.keys(patch).length === 0) throw new ApiError(422, "لا يوجد تغيير");
+
+  const { error } = await admin.from("organizations").update(patch).eq("id", id);
+  if (error) throw new Error(error.message);
+  await audit(user.id, "platform.org_update", "organization", id, patch, id);
+  return NextResponse.json({ ok: true });
+});

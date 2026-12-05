@@ -17,27 +17,41 @@ import {
   LogOut,
   UserCog,
   Briefcase,
+  CreditCard,
+  Building2,
 } from "lucide-react";
 import { Logo } from "@/components/ui";
 import type { AppRole } from "@/lib/types";
 import { ROLE_LABELS } from "@/lib/types";
 
-const NAV: { href: string; label: string; icon: typeof LayoutDashboard; roles?: AppRole[] }[] = [
+const NAV: { href: string; label: string; icon: typeof LayoutDashboard; roles?: AppRole[]; platform?: boolean }[] = [
   { href: "/dashboard", label: "لوحة التحكم", icon: LayoutDashboard },
   { href: "/clients", label: "العملاء", icon: Briefcase },
   { href: "/competitors", label: "المنافسون", icon: Users },
   { href: "/ads", label: "الإعلانات", icon: Megaphone },
   { href: "/compare", label: "المقارنة", icon: GitCompare },
   { href: "/analyses", label: "سجل التحليلات", icon: History },
-  { href: "/settings", label: "إعدادات API", icon: Settings, roles: ["admin"] },
-  { href: "/admin", label: "لوحة الإدارة", icon: ShieldCheck, roles: ["admin"] },
+  { href: "/subscription", label: "الاشتراك", icon: CreditCard },
+  { href: "/admin", label: "الفريق", icon: ShieldCheck, roles: ["admin"] },
   { href: "/account", label: "حسابي", icon: UserCog },
+  { href: "/platform", label: "إدارة المنصة", icon: Building2, platform: true },
+  { href: "/settings", label: "إعدادات API", icon: Settings, platform: true },
 ];
 
-export function Sidebar({ name, role }: { name: string; role: AppRole }) {
+export function Sidebar({
+  name,
+  role,
+  orgName,
+  isPlatformAdmin,
+}: {
+  name: string;
+  role: AppRole;
+  orgName?: string;
+  isPlatformAdmin?: boolean;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const items = NAV.filter((n) => !n.roles || n.roles.includes(role));
+  const items = NAV.filter((n) => (n.platform ? isPlatformAdmin : !n.roles || n.roles.includes(role)));
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-1">
@@ -66,6 +80,7 @@ export function Sidebar({ name, role }: { name: string; role: AppRole }) {
   const footer = (
     <div className="mt-4 border-t border-ink-700 pt-4">
       <div className="mb-3 text-sm">
+        {orgName ? <div className="mb-1 truncate text-xs text-ink-400">{orgName}</div> : null}
         <div className="font-medium text-ink-100">{name}</div>
         <div className="text-xs text-gold-500">{ROLE_LABELS[role]}</div>
       </div>
